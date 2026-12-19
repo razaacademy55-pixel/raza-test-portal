@@ -1,0 +1,1422 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raza Academy — Online Test Portal</title>
+<meta name="theme-color" content="#0b2a5b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.jpg">
+<style>
+:root{--navy:#0b2a5b;--blue:#1266c3;--gold:#d4a017;--green:#159947;--red:#d64545;--bg:#f4f6fb;--card:#fff;--muted:#68778d;--line:#e1e8f2;--ink:#16233c;--head:linear-gradient(120deg,#071e40,#0b2a5b 60%,#1266c3);--shadow:0 3px 12px rgba(11,42,91,.08)}
+body.dark{--bg:#0e1626;--card:#17233a;--muted:#9fb0c7;--line:#2a3a57;--ink:#e8eef8;--head:linear-gradient(120deg,#050d1d,#0a1c3d 60%,#0e3a75);--shadow:0 3px 12px rgba(0,0,0,.4)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:14.5px}
+.ic{width:17px;height:17px;flex:0 0 auto;vertical-align:-3px}
+header{background:var(--head);color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:30;box-shadow:0 3px 14px rgba(7,30,64,.3);border-bottom:2px solid var(--gold);min-height:56px}
+header img{width:39px;height:39px;object-fit:cover;border-radius:10px;background:#fff;border:2px solid var(--gold);flex:0 0 auto}
+h1{margin:0;font-size:17px;letter-spacing:.8px;font-weight:800;line-height:1.15}
+.sub{font-size:11px;color:#ffe9a8;font-weight:600;margin-top:1px}
+.headright{margin-left:auto;text-align:right;font-size:11.5px;line-height:1.35;opacity:.95}
+.headright b{display:block;font-size:12.5px}
+.hicons{display:flex;gap:7px;margin-left:10px}
+.hbtn{position:relative;width:35px;height:35px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.13);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.hbtn:hover{background:rgba(255,255,255,.25)}
+.hbtn .bdg{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:99px;display:grid;place-items:center;padding:0 4px}
+.wrap{max-width:1080px;margin:14px auto;padding:0 12px 44px}
+.notice{background:#fff7db;border:1px solid #eed27c;border-left:4px solid var(--gold);padding:9px 12px;border-radius:11px;margin-bottom:11px;line-height:1.5;font-size:13px;color:#4a3d05}
+body.dark .notice{background:#2c270f;color:#f3e2a0}
+.privacy{background:#e9f7ee;border:1px solid #b7e3c6;border-left:4px solid var(--green);padding:9px 12px;border-radius:11px;margin:10px 0;line-height:1.5;font-size:13px;color:#14532d}
+body.dark .privacy{background:#0f2b1a;color:#a9e5bf}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 13px}
+.tab{border:1.5px solid var(--line);padding:8px 13px;min-height:38px;border-radius:999px;background:var(--card);font-weight:700;cursor:pointer;font-size:13px;color:var(--navy);display:inline-flex;gap:6px;align-items:center}
+body.dark .tab{color:#cfe0f7}
+.tab.active{background:var(--navy);color:#fff;border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:11px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;box-shadow:var(--shadow);margin-bottom:11px}
+.grid .card{margin-bottom:0;text-align:center;padding:13px 8px}
+.card>h3{display:flex;align-items:center;gap:7px}
+.chev{margin-left:auto;border:0;background:#e8f0fa;color:var(--navy);width:27px;height:27px;border-radius:8px;cursor:pointer;font-size:13px;line-height:1;flex:0 0 auto}
+body.dark .chev{background:#24365a;color:#cfe0f7}
+.card.collapsed>*:not(h3){display:none!important}
+.card.collapsed>h3{margin:0}
+.num{font-size:25px;font-weight:800;color:var(--navy);line-height:1.15}
+body.dark .num{color:#9fc4f5}
+.label{color:var(--muted);margin-top:2px;line-height:1.4;font-weight:600;font-size:12px}
+h2{color:var(--navy);margin:18px 0 8px;font-size:17px;display:flex;align-items:center;gap:7px}
+body.dark h2,body.dark h3{color:#cfe0f7}
+h3{margin:0 0 8px;color:var(--navy);font-size:15px}
+.tablewrap{overflow-x:auto;border-radius:13px;box-shadow:var(--shadow);margin:9px 0;border:1px solid var(--line);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;background:var(--card);min-width:600px;font-size:13.5px}
+th,td{padding:9px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;line-height:1.4}
+th{background:#eaf1fa;color:var(--navy);font-size:12.5px}
+body.dark th{background:#1d2c49;color:#cfe0f7}
+tr:last-child td{border-bottom:0}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.ok{background:#dcf5e5;color:#087333}.wait{background:#fff1c2;color:#8a6100}.late{background:#ffe0e0;color:#a51f1f}.info{background:#e2efff;color:#155da8}.grey{background:#e8ebf0;color:#475467}
+.btn{border:0;background:var(--blue);color:#fff;padding:8px 13px;min-height:37px;border-radius:9px;font-weight:700;cursor:pointer;margin:2px 3px 2px 0;font-size:13px;display:inline-flex;gap:6px;align-items:center;justify-content:center}
+.btn:hover{filter:brightness(1.08)} .btn:active{transform:translateY(1px)}
+.btn.gold{background:var(--gold);color:#2a1f00}.btn.green{background:var(--green)}.btn.red{background:var(--red)}
+.btn.light{background:#e8f0fa;color:var(--navy);border:1px solid #c9d9ee}
+body.dark .btn.light{background:#24365a;color:#cfe0f7;border-color:#33497a}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2.5px solid var(--gold);outline-offset:1px}
+.two{display:grid;grid-template-columns:1.1fr .9fr;gap:12px;align-items:start}
+label{display:block;font-weight:700;color:var(--navy);margin:10px 0 4px;font-size:13px}
+body.dark label{color:#cfe0f7}
+input,select,textarea{width:100%;padding:9px 11px;min-height:40px;border:1.5px solid #c4d3e6;border-radius:9px;font-size:14.5px;background:var(--card);color:var(--ink)}
+body.dark input,body.dark select,body.dark textarea{border-color:#33497a}
+input[type=file]{padding:8px}
+.small{color:var(--muted);line-height:1.55;font-size:12.8px}
+.progress{height:9px;background:#e6edf6;border-radius:99px;overflow:hidden;margin:4px 0 10px}
+body.dark .progress{background:#24365a}
+.bar{height:100%;background:linear-gradient(90deg,var(--green),#54c477);border-radius:99px}
+.loginbox{max-width:430px;margin:20px auto;padding:20px 18px}
+.loginhero{text-align:center;margin-bottom:4px}
+.loginhero img{width:76px;height:76px;object-fit:cover;border-radius:17px;border:3px solid var(--gold);background:#fff}
+.loginhero h2{margin:8px 0 1px;font-size:20px;letter-spacing:.6px;justify-content:center}
+.loginhero p{margin:1px 0;color:var(--gold);font-weight:700;font-size:12.5px}
+.demo-btns{display:grid;gap:8px;margin-top:11px}.demo-btns .btn{padding:11px;font-size:13.5px;width:100%;margin:0}
+#toast{display:none;background:var(--navy);color:#fff;padding:11px 14px;border-radius:11px;margin:11px 0;line-height:1.55;box-shadow:0 8px 22px rgba(7,30,64,.35);border-left:4px solid var(--gold);font-size:13.5px}
+.paper{background:#fffdf4;border:1px solid #e8dcc0;border-radius:13px;padding:12px;line-height:1.7;position:relative;overflow:hidden;color:#16233c}
+.paper img.page{width:100%;border-radius:7px;display:block}
+#markCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tools .btn.on{outline:2.5px solid var(--gold);background:var(--navy);color:#fff}
+footer{text-align:center;color:var(--muted);padding:18px;line-height:1.6;font-weight:600;font-size:12.5px}
+.hidden{display:none!important}
+.countdown{font-weight:700;color:#8a6100}
+.chiprow{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.searchbox{margin:8px 0}.searchbox input{min-height:38px}
+.heat{font-weight:800;text-align:center;border-radius:8px;min-width:64px}
+.heat-good{background:#dcf5e5;color:#087333}.heat-mid{background:#fff1c2;color:#8a6100}.heat-low{background:#ffe0e0;color:#a51f1f}.heat-none{background:#e8ebf0;color:#68778d}
+.alertcard{border-left:4px solid var(--red)}
+.announce{border-left:4px solid var(--blue);padding:8px 11px;background:#eef5ff;border-radius:10px;margin:7px 0}
+body.dark .announce{background:#1d2c49}
+.trendwrap{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px;box-shadow:var(--shadow)}
+.qrow{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center;margin:6px 0}
+.qrow label{margin:0}
+@media print{header,.tabs,.btn,footer{display:none!important}}
+@media(max-width:840px){
+ .two{grid-template-columns:1fr}.headright{display:none}
+ h1{font-size:15.5px}.sub{font-size:10.5px}
+ header{padding:7px 11px;min-height:52px}header img{width:36px;height:36px}
+ .wrap{padding:0 9px 86px;margin-top:10px}
+ .grid{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
+ .num{font-size:22px}.card{padding:11px 12px}
+ .loginbox{margin:10px auto}
+ table{min-width:540px}
+ /* Bottom navigation — app feel */
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1.5px solid var(--line);box-shadow:0 -4px 18px rgba(11,42,91,.14);margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));flex-wrap:nowrap;justify-content:space-around}
+ .tab{flex:1;border:0;background:transparent;flex-direction:column;gap:2px;padding:5px 2px;min-height:48px;font-size:10.5px;border-radius:11px;color:var(--muted)}
+ .tab .ic{width:20px;height:20px}
+ .tab.active{background:#e8f0fa;color:var(--navy);border:0}
+ body.dark .tab.active{background:#24365a;color:#fff}
+ footer{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><circle cx="17.5" cy="9" r="2.8"/><path d="M16.5 15.2c2.4.3 4.2 1.9 4.9 4.3"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-8M21 20H3"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.8 3h15.6z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></symbol>
+<symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4L8 20l-5 1 1-5z"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6"/><path d="M4 20h16"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6"/><path d="M4 20h16"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+</svg>
+
+<header>
+  <img src="logo.jpg" alt="Raza Academy logo">
+  <div>
+    <h1>RAZA ACADEMY</h1>
+    <div class="sub">Online Test Portal · We Seek, We Strive, We Soar</div>
+  </div>
+  <div class="headright"><b id="headUser">Taqwa Colony, Jhang City</b><span id="headSub">Contact: 0319-4251205</span></div>
+  <div class="hicons">
+    <button class="hbtn" title="Alerts" onclick="bellAction()"><svg class="ic"><use href="#i-bell"/></svg><span class="bdg hidden" id="bellBadge">0</span></button>
+    <button class="hbtn" title="Dark / Light" onclick="toggleTheme()"><svg class="ic"><use href="#i-moon"/></svg></button>
+    <button class="hbtn" title="Settings" onclick="gearAction()"><svg class="ic"><use href="#i-gear"/></svg></button>
+  </div>
+</header>
+<main class="wrap">
+  <div id="toast" role="status"></div>
+  <div id="app"></div>
+</main>
+<footer>RAZA ACADEMY — Online Test Portal<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
+<script src="config.js"></script>
+<script>
+"use strict";
+/* ================================================================
+   Raza Academy Online Test Portal
+   Demo mode (config khaali): sample data localStorage mein.
+   Live mode (config bhara ho): Supabase login/database + Drive bridge.
+   Teacher-student direct contact kahin nahi hai.
+   ================================================================ */
+const CFG = window.RAZA_CONFIG || {};
+const LIVE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
+const $ = (s, el) => (el || document).querySelector(s);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = (p) => LIVE && crypto.randomUUID ? crypto.randomUUID() : p + "-" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const fmtDate = (t) => t ? new Date(t).toLocaleString("en-GB", {day:"2-digit", month:"short", hour:"numeric", minute:"2-digit"}) : "—";
+const DAY = 86400000;
+function toast(msg){ const t = $("#toast"); t.innerHTML = msg; t.style.display = "block"; t.scrollIntoView({behavior:"smooth", block:"center"}); clearTimeout(t._h); t._h = setTimeout(()=>t.style.display="none", 6500); }
+
+/* ---------------- Demo seed data (SAMPLE — asal data nahi) ---------------- */
+function seedData(){
+  const now = Date.now();
+  const sampleSheet = (title, lines) => "data:image/svg+xml;utf8," + encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000"><rect width="100%" height="100%" fill="#fffdf4"/>` +
+    `<text x="40" y="60" font-family="Arial" font-size="30" font-weight="bold" fill="#0b2a5b">${title}</text>` +
+    lines.map((l,i)=>`<text x="40" y="${130+i*58}" font-family="Arial" font-size="25" fill="#222">${l}</text>`).join("") + `</svg>`);
+  return {
+    demo: true,
+    settings: { deleteDays: 7, latePolicy: 'grace', graceHours: 12, checkDays: 2 },
+    classes: [ {id:"c9b", name:"9th Boys"}, {id:"c10g", name:"10th Girls"}, {id:"c2y", name:"2nd Year"} ],
+    subjects: ["Mathematics","Biology","English","Physics","Chemistry","Urdu"].map(n=>({id:"s-"+n.toLowerCase(), name:n})),
+    users: [
+      {id:"u-admin", role:"admin",   name:"Ali Raza (Admin)", code:"admin",       password:"admin123",   status:"active",   classId:"",    subjects:[]},
+      {id:"u-t04",   role:"teacher", name:"Teacher T-04",     code:"T-04",        password:"teacher123", status:"active",   classId:"",    subjects:["Mathematics","Biology"]},
+      {id:"u-t09",   role:"teacher", name:"Teacher T-09",     code:"T-09",        password:"teacher123", status:"active",   classId:"",    subjects:["English","Physics"]},
+      {id:"u-s14",   role:"student", name:"Sample Student 14",code:"RA-9B-014",   password:"student123", status:"active",   classId:"c9b",  subjects:[]},
+      {id:"u-s21",   role:"student", name:"Sample Student 21",code:"RA-9B-021",   password:"student123", status:"active",   classId:"c9b",  subjects:[]},
+      {id:"u-s07",   role:"student", name:"Sample Student 07",code:"RA-10G-007",  password:"student123", status:"active",   classId:"c10g", subjects:[]},
+      {id:"u-s31",   role:"student", name:"Sample Student 31",code:"RA-9B-031",   password:"student123", status:"inactive", classId:"c9b",  subjects:[]}
+    ],
+    tests: [
+      {id:"t-math4", title:"Chapter 4 Test", classId:"c9b", subject:"Mathematics", teacherId:"u-t04",
+       date: now, deadline: now + DAY, total: 50, questions:[{id:"q1",label:"Q1",topic:"Algebra",total:10},{id:"q2",label:"Q2",topic:"Factorization",total:10},{id:"q3",label:"Q3",topic:"Algebra",total:15},{id:"q4",label:"Q4",topic:"Geometry",total:15}], instructions:"Attempt all questions. Show steps clearly.",
+       paperName:"maths-chapter4-paper.svg", paperData: sampleSheet("Mathematics — Chapter 4 Test (SAMPLE)", ["Q1. Solve: 3x + 7 = 22   (10)","Q2. Factorize: x2 + 5x + 6   (10)","Q3. Find a2 + b2 if a+b=7, ab=10   (15)","Q4. Long question   (15)"]), createdAt: now - DAY},
+      {id:"t-bio2", title:"Unit 2 Test", classId:"c9b", subject:"Biology", teacherId:"u-t04",
+       date: now - 3*DAY, deadline: now - 2*DAY, total: 50, questions:[{id:"q1",label:"Q1",topic:"Cell",total:10},{id:"q2",label:"Q2",topic:"Diagram",total:20},{id:"q3",label:"Q3",topic:"Tissues",total:20}], instructions:"Label the diagram.",
+       paperName:"biology-unit2.svg", paperData: sampleSheet("Biology — Unit 2 Test (SAMPLE)", ["Q1. Define cell   (10)","Q2. Label the diagram   (20)","Q3. Short notes   (20)"]), createdAt: now - 4*DAY},
+      {id:"t-eng1", title:"Grammar Test", classId:"c9b", subject:"English", teacherId:"u-t09",
+       date: now - DAY, deadline: now + 12*3600000, total: 30, questions:[{id:"q1",label:"Q1",topic:"Grammar",total:10},{id:"q2",label:"Q2",topic:"Vocabulary",total:10},{id:"q3",label:"Q3",topic:"Writing",total:10}], instructions:"Neat handwriting.",
+       paperName:"english-grammar.svg", paperData: sampleSheet("English — Grammar Test (SAMPLE)", ["Q1. Correct the sentences   (10)","Q2. Fill in the blanks   (10)","Q3. Paragraph writing   (10)"]), createdAt: now - 2*DAY},
+      {id:"t-phy1", title:"Motion Test", classId:"c9b", subject:"Physics", teacherId:"u-t09",
+       date: now - 11*DAY, deadline: now - 10*DAY, total: 40, questions:[{id:"q1",label:"Q1",topic:"Velocity",total:10},{id:"q2",label:"Q2",topic:"Numericals",total:15},{id:"q3",label:"Q3",topic:"Numericals",total:15}], instructions:"Write units.",
+       paperName:"physics-motion.svg", paperData: sampleSheet("Physics — Motion Test (SAMPLE)", ["Q1. Define velocity   (10)","Q2. Numerical   (15)","Q3. Numerical   (15)"]), createdAt: now - 12*DAY},
+      {id:"t-math-old1", title:"Algebra Basics", classId:"c9b", subject:"Mathematics", teacherId:"u-t04",
+       date: now-21*DAY, deadline: now-20*DAY, total: 50, questions:[{id:"q1",label:"Q1",topic:"Algebra",total:25},{id:"q2",label:"Q2",topic:"Geometry",total:25}], instructions:"", paperName:"", paperData:"", createdAt: now-22*DAY},
+      {id:"t-math-old2", title:"Factorization Test", classId:"c9b", subject:"Mathematics", teacherId:"u-t04",
+       date: now-14*DAY, deadline: now-13*DAY, total: 50, questions:[{id:"q1",label:"Q1",topic:"Factorization",total:25},{id:"q2",label:"Q2",topic:"Algebra",total:25}], instructions:"", paperName:"", paperData:"", createdAt: now-15*DAY},
+      {id:"t-bio-old", title:"Cell Test", classId:"c9b", subject:"Biology", teacherId:"u-t04",
+       date: now-17*DAY, deadline: now-16*DAY, total: 50, questions:[{id:"q1",label:"Q1",topic:"Cell",total:25},{id:"q2",label:"Q2",topic:"Tissues",total:25}], instructions:"", paperName:"", paperData:"", createdAt: now-18*DAY}
+    ],
+    subs: [
+      {id:"sub-1", testId:"t-bio2", studentId:"u-s14", status:"checked", submittedAt: now-2*DAY, late:false,
+       fileName:"solved-biology.svg", fileData: sampleSheet("Solved — RA-9B-014 (SAMPLE)", ["Q1. Cell is the basic unit of life.","Q2. Diagram with labels.","Q3. Short notes written."]),
+       obtained:44, qmarks:{q1:9,q2:17,q3:18}, pages:3, fileHash:"demo-bio-14", quality:"", remarks:"Very good. Improve diagram labels.", checkedAt: now-2*DAY+3600000, checkedBy:"u-t04",
+       marking:"", checkedFileName:"", checkedFileData:"", deleteAt: now+5*DAY, filesDeleted:false},
+      {id:"sub-2", testId:"t-eng1", studentId:"u-s14", status:"submitted", submittedAt: now-3600000, late:false,
+       fileName:"solved-english.svg", fileData: sampleSheet("Solved — RA-9B-014 (SAMPLE)", ["Q1. Corrected sentences.","Q2. Blanks filled.","Q3. Paragraph."]),
+       obtained:null, remarks:"", checkedAt:null, checkedBy:"", marking:"", checkedFileName:"", checkedFileData:"", deleteAt:null, filesDeleted:false},
+      {id:"sub-3", testId:"t-math4", studentId:"u-s21", status:"submitted", submittedAt: now-7200000, late:false,
+       fileName:"solved-maths.svg", fileData: sampleSheet("Solved — RA-9B-021 (SAMPLE)", ["Q1. x = 5","Q2. (x+2)(x+3)","Q3. a2+b2 = 29","Q4. Solution written."]),
+       obtained:null, remarks:"", checkedAt:null, checkedBy:"", marking:"", checkedFileName:"", checkedFileData:"", deleteAt:null, filesDeleted:false},
+      {id:"sub-4", testId:"t-phy1", studentId:"u-s14", status:"checked", submittedAt: now-10*DAY, late:false,
+       fileName:"", fileData:"", obtained:31, qmarks:{q1:8,q2:11,q3:12}, pages:2, fileHash:"demo-phy-14", quality:"", remarks:"Improve numerical steps.", checkedAt: now-9*DAY, checkedBy:"u-t09",
+       marking:"", checkedFileName:"", checkedFileData:"", deleteAt: now-2*DAY, filesDeleted:true},
+      {id:"sub-5", testId:"t-bio2", studentId:"u-s21", status:"checked", submittedAt: now-2*DAY, late:true,
+       fileName:"solved-biology-21.svg", fileData: sampleSheet("Solved — RA-9B-021 (SAMPLE)", ["Q1. Jawab.","Q2. Diagram.","Q3. Notes."]),
+       obtained:30, qmarks:{q1:6,q2:12,q3:12}, pages:3, fileHash:"demo-bio-21", quality:"", remarks:"Good. Submit on time.", checkedAt: now-DAY, checkedBy:"u-t04",
+       marking:"", checkedFileName:"", checkedFileData:"", deleteAt: now+6*DAY, filesDeleted:false},
+      {id:"sub-h1", testId:"t-math-old1", studentId:"u-s14", status:"checked", submittedAt: now-20*DAY, late:false,
+       fileName:"", fileData:"", obtained:30, qmarks:{q1:18,q2:12}, pages:2, fileHash:"demo-h1", quality:"", remarks:"Keep practising.", checkedAt: now-19*DAY, checkedBy:"u-t04",
+       marking:"", checkedFileName:"", checkedFileData:"", deleteAt: now-12*DAY, filesDeleted:true},
+      {id:"sub-h2", testId:"t-math-old2", studentId:"u-s14", status:"checked", submittedAt: now-13*DAY, late:false,
+       fileName:"", fileData:"", obtained:37, qmarks:{q1:16,q2:21}, pages:2, fileHash:"demo-h2", quality:"", remarks:"Improving.", checkedAt: now-12*DAY, checkedBy:"u-t04",
+       marking:"", checkedFileName:"", checkedFileData:"", deleteAt: now-5*DAY, filesDeleted:true},
+      {id:"sub-h3", testId:"t-bio-old", studentId:"u-s14", status:"checked", submittedAt: now-16*DAY, late:false,
+       fileName:"", fileData:"", obtained:41, qmarks:{q1:22,q2:19}, pages:2, fileHash:"demo-h3", quality:"", remarks:"Good.", checkedAt: now-15*DAY, checkedBy:"u-t04",
+       marking:"", checkedFileName:"", checkedFileData:"", deleteAt: now-8*DAY, filesDeleted:true},
+      {id:"sub-h4", testId:"t-math-old1", studentId:"u-s21", status:"checked", submittedAt: now-20*DAY, late:false,
+       fileName:"", fileData:"", obtained:42, qmarks:{q1:22,q2:20}, pages:2, fileHash:"demo-h4", quality:"", remarks:"", checkedAt: now-19*DAY, checkedBy:"u-t04",
+       marking:"", checkedFileName:"", checkedFileData:"", deleteAt: now-12*DAY, filesDeleted:true},
+      {id:"sub-h5", testId:"t-math-old2", studentId:"u-s21", status:"checked", submittedAt: now-13*DAY, late:false,
+       fileName:"", fileData:"", obtained:34, qmarks:{q1:15,q2:19}, pages:2, fileHash:"demo-h5", quality:"", remarks:"", checkedAt: now-12*DAY, checkedBy:"u-t04",
+       marking:"", checkedFileName:"", checkedFileData:"", deleteAt: now-5*DAY, filesDeleted:true},
+      {id:"sub-h6", testId:"t-bio2", studentId:"u-s07", status:"checked", submittedAt: now-2*DAY, late:false,
+       fileName:"", fileData:"", obtained:46, qmarks:{q1:10,q2:18,q3:18}, pages:3, fileHash:"demo-h6", quality:"", remarks:"Excellent.", checkedAt: now-DAY, checkedBy:"u-t04",
+       marking:"", checkedFileName:"", checkedFileData:"", deleteAt: now+6*DAY, filesDeleted:false}
+    ],
+    announcements: [
+      {id:"ann-1", title:"Weekly Test Schedule", body:"Tests will be uploaded every Monday and Thursday.", audience:"all", at: now-DAY, by:"admin"},
+      {id:"ann-2", title:"Checking Deadline", body:"Please complete checking within 2 days.", audience:"teachers", at: now-12*3600000, by:"admin"}
+    ],
+    audit: [ {id:uid("a"), at: now-DAY, actor:"admin", action:"Demo sample data loaded"} ]
+  };
+}
+
+/* ---------------- Store ---------------- */
+const LS_KEY = "raza-test-portal-demo-v2";
+let DB = null, ME = null, VIEW = "home", MARK = null;
+function loadDemo(){
+  try { DB = JSON.parse(localStorage.getItem(LS_KEY)); } catch(e){ DB = null; }
+  if (!DB || !DB.users) { DB = seedData(); saveDemo(); }
+  DB.announcements = DB.announcements || [];
+  DB.settings = Object.assign({deleteDays:7, latePolicy:"grace", graceHours:12, checkDays:2}, DB.settings||{});
+}
+function saveDemo(){
+  if (LIVE) return;
+  try { localStorage.setItem(LS_KEY, JSON.stringify(DB)); }
+  catch(e){ toast("Browser storage full — large demo files not saved."); }
+}
+function audit(action){ DB.audit.unshift({id:uid("a"), at:Date.now(), actor: ME ? ME.code : "system", action}); DB.audit = DB.audit.slice(0,300); }
+function persist(){ if (LIVE) { syncLive().catch(err=>toast("Live save error: " + esc(err.message))); } else saveDemo(); }
+
+/* Auto-delete sweep: checked paper ki muddat guzar jaye to sirf files delete,
+   stats/marks/progress hamesha rehte hain. Unchecked kabhi delete nahi hota. */
+function autoDeleteSweep(){
+  const now = Date.now(); let changed = false;
+  DB.subs.forEach(s => {
+    if (s.status === "checked" && !s.filesDeleted && s.deleteAt && s.deleteAt < now){
+      s.fileData = ""; s.marking = ""; s.checkedFileData = ""; s.filesDeleted = true; changed = true;
+      DB.audit.unshift({id:uid("a"), at:now, actor:"system", action:"Auto-delete: submission " + s.id + " paper files deleted (stats kept)"});
+      if (LIVE && CFG.DRIVE_BRIDGE_URL) driveDelete(s).catch(()=>{});
+    }
+  });
+  if (changed) persist();
+  return changed;
+}
+
+/* ---------------- Helpers ---------------- */
+const userById = id => DB.users.find(u=>u.id===id);
+const testById = id => DB.tests.find(t=>t.id===id);
+const className = id => (DB.classes.find(c=>c.id===id)||{}).name || "—";
+const studentsOfClass = cid => DB.users.filter(u=>u.role==="student" && u.classId===cid && u.status==="active");
+function subFor(testId, studentId){ return DB.subs.find(s=>s.testId===testId && s.studentId===studentId); }
+function submissionState(test, student){
+  const s = subFor(test.id, student.id);
+  if (s) return s.status === "checked" ? {key:"checked", label:"Checked", cls:"ok"} : {key:"submitted", label: s.late ? "Submitted (late)" : "Submitted", cls: s.late ? "late" : "info"};
+  if (Date.now() > test.deadline) return {key:"missing", label:"Missing", cls:"late"};
+  return {key:"pending", label:"Pending", cls:"wait"};
+}
+function subjectProgress(studentId){
+  const by = {};
+  DB.subs.filter(s=>s.studentId===studentId && s.status==="checked").forEach(s=>{
+    const t = testById(s.testId); if (!t) return;
+    by[t.subject] = by[t.subject] || {subject:t.subject, tests:0, obtained:0, total:0};
+    by[t.subject].tests++; by[t.subject].obtained += Number(s.obtained||0); by[t.subject].total += Number(t.total||0);
+  });
+  return Object.values(by).map(r=>({...r, pct: r.total ? Math.round(r.obtained/r.total*100) : 0}));
+}
+function overallPct(studentId){
+  const rows = subjectProgress(studentId);
+  const o = rows.reduce((a,r)=>a+r.obtained,0), t = rows.reduce((a,r)=>a+r.total,0);
+  return t ? Math.round(o/t*100) : 0;
+}
+function progressHTML(studentId){
+  const rows = subjectProgress(studentId);
+  if (!rows.length) return `<p class="small">No checked papers yet.</p>`;
+  return rows.map(r=>`<p style="margin:8px 0 2px"><b>${esc(r.subject)}</b> — ${r.tests} test${r.tests>1?"s":""} · ${r.obtained}/${r.total} · <b>${r.pct}%</b></p><div class="progress"><div class="bar" style="width:${r.pct}%"></div></div>`).join("");
+}
+function deleteCountdown(s){
+  if (s.filesDeleted) return `<span class="badge grey">Files deleted — result kept</span>`;
+  if (s.status==="checked" && s.deleteAt){
+    const days = Math.max(0, Math.ceil((s.deleteAt - Date.now())/DAY));
+    return `<span class="countdown">Paper files delete in ${days} day(s)</span> <span class="small">(download now if needed; marks stay)</span>`;
+  }
+  return "";
+}
+
+/* ---------------- Advanced analytics helpers ---------------- */
+function topicStats(studentId){
+  const by={};
+  DB.subs.filter(x=>x.status==="checked" && (!studentId || x.studentId===studentId)).forEach(x=>{
+    const t=testById(x.testId); if(!t || !t.questions) return;
+    t.questions.forEach(q=>{
+      const got = x.qmarks ? x.qmarks[q.id] : null;
+      if(got==null || isNaN(got)) return;
+      const k=t.subject+" · "+q.topic;
+      by[k]=by[k]||{key:k,subject:t.subject,topic:q.topic,obtained:0,total:0,attempts:0};
+      by[k].obtained+=Number(got); by[k].total+=Number(q.total); by[k].attempts++;
+    });
+  });
+  return Object.values(by).map(r=>({...r,pct:r.total?Math.round(r.obtained/r.total*100):0}))
+    .sort((a,b)=>a.pct-b.pct);
+}
+function trendData(studentId){
+  return DB.subs.filter(x=>x.studentId===studentId && x.status==="checked")
+    .sort((a,b)=>a.checkedAt-b.checkedAt)
+    .map(x=>{const t=testById(x.testId); return t?{label:t.title,subject:t.subject,at:x.checkedAt,
+      pct:t.total?Math.round(x.obtained/t.total*100):0}:null;}).filter(Boolean);
+}
+function trendSVG(studentId){
+  const d=trendData(studentId);
+  if(d.length<2) return `<p class="small">Trend appears after 2 checked tests.</p>`;
+  const W=640,H=180,pad=34;
+  const pts=d.map((r,i)=>[pad+i*(W-2*pad)/(d.length-1), H-24-(r.pct/100)*(H-54)]);
+  const line=pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
+  return `<div class="trendwrap"><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Progress trend">
+    <line x1="${pad}" y1="${H-24}" x2="${W-pad}" y2="${H-24}" stroke="#c4d3e6"/>
+    <line x1="${pad}" y1="30" x2="${W-pad}" y2="30" stroke="#e1e8f2" stroke-dasharray="4 4"/>
+    <text x="2" y="34" font-size="12" fill="#68778d">100%</text>
+    <text x="8" y="${H-20}" font-size="12" fill="#68778d">0%</text>
+    <polyline points="${line}" fill="none" stroke="#1266c3" stroke-width="3" stroke-linejoin="round"/>
+    ${pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#d4a017" stroke="#0b2a5b"/><text x="${p[0]-14}" y="${p[1]-10}" font-size="12" font-weight="700" fill="#0b2a5b">${d[i].pct}%</text>`).join("")}
+  </svg><p class="small">${d.map(r=>esc(r.subject)).join(" → ")}</p></div>`;
+}
+function classSubjectAvg(classId,subject){
+  const ids=new Set(DB.users.filter(u=>u.role==="student"&&u.classId===classId).map(u=>u.id));
+  let o=0,t=0,n=0;
+  DB.subs.filter(x=>x.status==="checked"&&ids.has(x.studentId)).forEach(x=>{
+    const tt=testById(x.testId); if(tt&&tt.subject===subject){o+=Number(x.obtained||0);t+=Number(tt.total||0);n++;}
+  });
+  return {pct:t?Math.round(o/t*100):null,attempts:n};
+}
+function decliningStudents(){
+  return DB.users.filter(u=>u.role==="student"&&u.status==="active").map(st=>{
+    const d=trendData(st.id); if(d.length<3) return null;
+    const prev=d.slice(0,-1), last=d[d.length-1];
+    const prevAvg=Math.round(prev.reduce((a,r)=>a+r.pct,0)/prev.length);
+    return last.pct<=prevAvg-10 ? {student:st,last:last.pct,prevAvg,drop:prevAvg-last.pct} : null;
+  }).filter(Boolean).sort((a,b)=>b.drop-a.drop);
+}
+function checkDeadline(test){ return test.deadline + (DB.settings.checkDays||2)*DAY; }
+function teacherStats(teacherId){
+  const mine=DB.subs.filter(x=>{const t=testById(x.testId);return t&&t.teacherId===teacherId;});
+  const done=mine.filter(x=>x.status==="checked"&&x.checkedAt&&x.submittedAt);
+  const hrs=done.map(x=>(x.checkedAt-x.submittedAt)/3600000);
+  const pend=mine.filter(x=>x.status==="submitted");
+  const latePend=pend.filter(x=>{const t=testById(x.testId);return t&&Date.now()>checkDeadline(t);});
+  const lateDone=done.filter(x=>{const t=testById(x.testId);return t&&x.checkedAt>checkDeadline(t);});
+  return {total:mine.length,checked:done.length,pending:pend.length,
+    avgHours:hrs.length?Math.round(hrs.reduce((a,b)=>a+b,0)/hrs.length*10)/10:null,
+    latePending:latePend.length,lateChecked:lateDone.length,latePend,lateDone};
+}
+const fmtHours=h=>h==null?"—":h<24?h+" h":Math.round(h/24*10)/10+" days";
+function announcementsHTML(audience){
+  const list=(DB.announcements||[]).filter(a=>a.audience==="all"||a.audience===audience)
+    .sort((a,b)=>b.at-a.at).slice(0,5);
+  if(!list.length) return "";
+  return `<div class="card"><h3>Announcements</h3>${list.map(a=>
+    `<div class="announce"><b>${esc(a.title)}</b> <span class="badge info">${esc(a.audience)}</span><br>${esc(a.body)}<br><span class="small">${fmtDate(a.at)}</span></div>`).join("")}</div>`;
+}
+function searchBox(placeholder){
+  return `<div class="searchbox"><input type="search" placeholder="${esc(placeholder||"Search…")}" oninput="filterList(this)"></div>`;
+}
+window.filterList=(input)=>{
+  const q=input.value.trim().toLowerCase();
+  const scope=input.closest(".card")||input.parentElement.parentElement||document;
+  scope.querySelectorAll("tbody tr, .filter-item").forEach(el=>{
+    el.style.display=(!q||el.textContent.toLowerCase().includes(q))?"":"none";
+  });
+};
+function heatClass(pct){ return pct==null?"heat-none":pct>=75?"heat-good":pct>=50?"heat-mid":"heat-low"; }
+function lateAllowed(test){
+  const p=DB.settings.latePolicy||"grace";
+  if(Date.now()<=test.deadline) return {ok:true,late:false};
+  if(p==="allow") return {ok:true,late:true};
+  if(p==="grace" && Date.now()<=test.deadline+(DB.settings.graceHours||12)*3600000) return {ok:true,late:true};
+  return {ok:false,late:true};
+}
+function timeLeft(ts){
+  const ms=ts-Date.now();
+  if(ms<=0) return "deadline passed";
+  const h=Math.floor(ms/3600000), d=Math.floor(h/24);
+  return d>=1?d+" day(s) "+(h%24)+" h left":h>=1?h+" h "+Math.floor(ms%3600000/60000)+" min left":Math.max(1,Math.floor(ms/60000))+" min left";
+}
+async function fileHash(file){
+  try{
+    const buf=await file.arrayBuffer();
+    if(crypto&&crypto.subtle){const h=await crypto.subtle.digest("SHA-256",buf);
+      return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,32);}
+  }catch(e){}
+  return file.name+"-"+file.size+"-"+file.lastModified;
+}
+/* Tasveer quality check: bohat kaali / bohat halki / dhundli (kam contrast) */
+async function imageQuality(file){
+  if(!file.type.startsWith("image/")) return "";
+  try{
+    const url=URL.createObjectURL(file);
+    const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url;});
+    const c=document.createElement("canvas"); c.width=120; c.height=Math.max(1,Math.round(120*img.height/img.width));
+    const ctx=c.getContext("2d"); ctx.drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+    const d=ctx.getImageData(0,0,c.width,c.height).data;
+    let sum=0,n=0; const vals=[];
+    for(let i=0;i<d.length;i+=16){const v=(d[i]+d[i+1]+d[i+2])/3;vals.push(v);sum+=v;n++;}
+    const mean=sum/n;
+    const sd=Math.sqrt(vals.reduce((a,v)=>a+(v-mean)*(v-mean),0)/n);
+    if(mean<45) return "Photo looks very dark";
+    if(mean>245) return "Photo looks blank / too light";
+    if(sd<14) return "Photo looks blurry / low contrast";
+    return "";
+  }catch(e){ return ""; }
+}
+function printReport(title, bodyHTML){
+  const w=window.open("","_blank");
+  if(!w){ toast("Popup blocked. Allow popups to print."); return; }
+  w.document.write(`<!doctype html><html><head><title>${esc(title)}</title><style>
+    body{font-family:Arial,sans-serif;color:#16233c;margin:28px}h1{color:#0b2a5b;margin:0}
+    .sub{color:#8a6100;font-weight:700;margin:2px 0 14px}table{width:100%;border-collapse:collapse;margin:10px 0}
+    th,td{border:1px solid #c4d3e6;padding:7px 9px;text-align:left;font-size:13px}th{background:#eaf1fa}
+    .foot{margin-top:18px;color:#68778d;font-size:12px}</style></head><body>
+    <h1>RAZA ACADEMY</h1><div class="sub">Online Test Portal · ${esc(title)}</div>
+    ${bodyHTML}<div class="foot">Taqwa Colony, Jhang City · 0319-4251205 · ${new Date().toLocaleString("en-GB")}</div>
+    <script>window.onload=function(){window.print()}<\/script></body></html>`);
+  w.document.close();
+}
+window.printStudentReport=(studentId)=>{
+  const st=userById(studentId); if(!st) return;
+  const topics=topicStats(studentId);
+  printReport("Student Progress Report", `
+    <p><b>${esc(st.code)}</b> · ${esc(st.name)} · ${esc(className(st.classId))} · Overall <b>${overallPct(studentId)}%</b></p>
+    <table><tr><th>Subject</th><th>Tests</th><th>Marks</th><th>%</th><th>Class Average</th></tr>
+    ${subjectProgress(studentId).map(r=>{const ca=classSubjectAvg(st.classId,r.subject);
+      return `<tr><td>${esc(r.subject)}</td><td>${r.tests}</td><td>${r.obtained}/${r.total}</td><td>${r.pct}%</td><td>${ca.pct==null?"—":ca.pct+"%"}</td></tr>`;}).join("")}</table>
+    <table><tr><th>Topic</th><th>Marks</th><th>%</th></tr>
+    ${topics.map(r=>`<tr><td>${esc(r.key)}</td><td>${r.obtained}/${r.total}</td><td>${r.pct}%</td></tr>`).join("")||"<tr><td colspan=3>No topic data</td></tr>"}</table>
+    <table><tr><th>Test</th><th>Subject</th><th>Marks</th><th>%</th><th>Remarks</th></tr>
+    ${DB.subs.filter(x=>x.studentId===studentId&&x.status==="checked").sort((a,b)=>b.checkedAt-a.checkedAt)
+      .map(x=>{const t=testById(x.testId);return t?`<tr><td>${esc(t.title)}</td><td>${esc(t.subject)}</td><td>${x.obtained}/${t.total}</td><td>${Math.round(x.obtained/t.total*100)}%</td><td>${esc(x.remarks||"—")}</td></tr>`:"";}).join("")}</table>`);
+};
+window.printClassReport=(classId)=>{
+  const sts=DB.users.filter(u=>u.role==="student"&&u.classId===classId);
+  printReport("Class Result Sheet — "+className(classId), `
+    <table><tr><th>Code</th><th>Name</th><th>Tests Checked</th><th>Overall %</th></tr>
+    ${sts.map(st=>`<tr><td>${esc(st.code)}</td><td>${esc(st.name)}</td>
+      <td>${DB.subs.filter(x=>x.studentId===st.id&&x.status==="checked").length}</td><td>${overallPct(st.id)}%</td></tr>`).join("")}</table>`);
+};
+window.printTeacherReport=()=>{
+  printReport("Teacher Performance Report", `
+    <table><tr><th>Teacher</th><th>Subjects</th><th>Papers</th><th>Checked</th><th>Pending</th><th>Avg Checking Time</th><th>Late</th></tr>
+    ${DB.users.filter(u=>u.role==="teacher").map(tc=>{const s=teacherStats(tc.id);
+      return `<tr><td>${esc(tc.code)} ${esc(tc.name)}</td><td>${esc(tc.subjects.join(", "))}</td><td>${s.total}</td><td>${s.checked}</td><td>${s.pending}</td><td>${fmtHours(s.avgHours)}</td><td>${s.latePending+s.lateChecked}</td></tr>`;}).join("")}</table>`);
+};
+
+window.downloadQuestion = (tid)=>{ const t=testById(tid); if(t) downloadData(t.paperName||"question-paper", t.paperData); };
+window.downloadSolved = (sid)=>{ const x=DB.subs.find(v=>v.id===sid); if(x) downloadData(x.fileName||"solved-paper", x.fileData); };
+window.downloadChecked = (sid)=>{ const x=DB.subs.find(v=>v.id===sid); if(x) downloadData(x.checkedFileName||"checked-paper", x.checkedFileData); };
+function downloadData(name, dataUrl){
+  if (!dataUrl){ toast("File not available."); return; }
+  const a = document.createElement("a"); a.href = dataUrl; a.download = name || "paper"; a.click();
+}
+function filePreviewHTML(name, data, marking){
+  if (!data) return `<p class="small">No file.</p>`;
+  if (/^data:image\//.test(data)) return `<div class="paper"><img class="page" src="${data}" alt="paper">${marking?`<img class="page" src="${marking}" alt="marking" style="position:absolute;inset:0;height:100%;object-fit:contain">`:""}</div>`;
+  if (/^data:application\/pdf/.test(data)) return `<iframe src="${data}" style="width:100%;height:520px;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>${marking?`<p class="small">Teacher ki on-screen marking:</p><div class="paper"><img class="page" src="${marking}" alt="marking"></div>`:""}`;
+  return `<p class="small">File: ${esc(name||"paper")} — download to view.</p>`;
+}
+/* Tasveer compress: max 1600px, JPEG quality 0.72 (hedef ~1-1.5MB per paper) */
+function compressImage(file){
+  return new Promise((resolve, reject)=>{
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg", 0.72));
+    };
+    img.onerror = reject; img.src = url;
+  });
+}
+function readFileAsDataURL(file){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }); }
+async function processUpload(file){
+  if (!file) return null;
+  if (file.type.startsWith("image/")) return {name: file.name.replace(/\.[^.]+$/,"") + ".jpg", data: await compressImage(file)};
+  const data = await readFileAsDataURL(file);
+  return {name: file.name, data};
+}
+const kb = data => data ? Math.round(data.length*0.75/1024) : 0;
+/* Kai pages ki tasveerein ek hi sheet mein oopar-neechay jod dein,
+   taake teacher ko poora paper ek saath nazar aaye aur file chhoti rahe. */
+async function processUploads(files){
+  const list = Array.from(files || []);
+  if (!list.length) return null;
+  if (list.length === 1) return processUpload(list[0]);
+  const imgs = list.filter(f=>f.type.startsWith("image/"));
+  if (imgs.length !== list.length) return processUpload(list[0]); // PDF ke saath mix ho to pehli file
+  const loaded = [];
+  for (const f of imgs){
+    const url = URL.createObjectURL(f);
+    const img = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=url; });
+    loaded.push(img); URL.revokeObjectURL(url);
+  }
+  const W = 1200;
+  const heights = loaded.map(i=>Math.round(i.height * Math.min(1, W/i.width)));
+  const c = document.createElement("canvas");
+  c.width = W; c.height = heights.reduce((a,b)=>a+b,0) + (loaded.length-1)*16;
+  const ctx = c.getContext("2d"); ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,c.width,c.height);
+  let y = 0;
+  loaded.forEach((img,i)=>{ const w = Math.min(W, img.width); ctx.drawImage(img, Math.round((W-w)/2), y, w, heights[i]); y += heights[i] + 16; });
+  return {name: "solved-paper-" + loaded.length + "-pages.jpg", data: c.toDataURL("image/jpeg", 0.72)};
+}
+
+/* ---------------- Render root ---------------- */
+function render(){
+  $("#headUser").textContent = ME ? (ME.name + " · " + ME.code) : "Taqwa Colony, Jhang City";
+  $("#headSub").textContent = ME ? ({admin:"Admin Portal", teacher:"Teacher Portal", student:"Student Portal"}[ME.role] + (LIVE ? "" : " · DEMO")) : "Contact: 0319-4251205";
+  if (!ME) return renderLogin();
+  autoDeleteSweep();
+  if (ME.role === "admin") renderAdmin();
+  else if (ME.role === "teacher") renderTeacher();
+  else renderStudent();
+  enhanceCollapsible();
+}
+const NAV_ICONS = {home:"i-home", tests:"i-doc", people:"i-users", progress:"i-chart", settings:"i-gear", stats:"i-chart", analytics:"i-chart"};
+function navHTML(items){
+  return `<div class="tabs">${items.map(([k,label])=>`<button class="tab ${VIEW===k?"active":""}" onclick="go('${k}')"><svg class="ic"><use href="#${NAV_ICONS[k]||"i-doc"}"/></svg><span>${label}</span></button>`).join("")}
+  <button class="tab" onclick="logout()"><svg class="ic"><use href="#i-out"/></svg><span>Logout</span></button></div>
+  ${LIVE ? "" : `<div class="notice"><b>DEMO</b> · Sample data · Saved in this browser only</div>`}`;
+}
+window.go = (v)=>{ VIEW = v; MARK = null; render(); window.scrollTo({top:0}); };
+window.toggleTheme = ()=>{ document.body.classList.toggle("dark");
+  try{ localStorage.setItem("raza-portal-theme", document.body.classList.contains("dark")?"dark":"light"); }catch(e){} };
+window.gearAction = ()=>{
+  if (!ME) return toast("Login first.");
+  if (ME.role === "admin") return go("settings");
+  toast("<b>" + esc(ME.name) + "</b> · " + esc(ME.code) + "<br>Password change: contact academy office.");
+};
+window.bellAction = ()=>{
+  if (!ME) return toast("Login first.");
+  if (ME.role === "teacher"){ const n = teacherSubs().filter(x=>x.status==="submitted").length;
+    return toast(n ? "<b>" + n + " paper(s)</b> waiting for checking." : "No pending papers."); }
+  if (ME.role === "student"){ const act = myTests().filter(t=>!subFor(t.id,ME.id) && Date.now()<=t.deadline).length;
+    const pend = DB.subs.filter(x=>x.studentId===ME.id && x.status==="submitted").length;
+    return toast("<b>" + act + "</b> active test(s) · <b>" + pend + "</b> under checking."); }
+  const pend = DB.subs.filter(x=>x.status==="submitted").length;
+  toast("<b>" + pend + " paper(s)</b> pending checking across all teachers.");
+};
+function bellCount(){
+  const el = $("#bellBadge"); if(!el) return;
+  let n = 0;
+  if (ME && DB){
+    if (ME.role==="teacher") n = teacherSubs().filter(x=>x.status==="submitted").length;
+    else if (ME.role==="student") n = myTests().filter(t=>!subFor(t.id,ME.id) && Date.now()<=t.deadline).length;
+    else n = DB.subs.filter(x=>x.status==="submitted").length;
+  }
+  el.textContent = n; el.classList.toggle("hidden", !n);
+}
+/* Har card section collapsible — heading par chhota chevron */
+function enhanceCollapsible(){
+  document.querySelectorAll(".card > h3").forEach(h=>{
+    if (h.querySelector(".chev")) return;
+    const b = document.createElement("button");
+    b.className = "chev"; b.type = "button"; b.title = "Open / Close"; b.textContent = "▾";
+    b.onclick = (e)=>{ e.stopPropagation(); const card = h.parentElement;
+      card.classList.toggle("collapsed"); b.textContent = card.classList.contains("collapsed") ? "▸" : "▾"; };
+    h.appendChild(b);
+  });
+  bellCount();
+}
+window.logout = ()=>{ ME = null; VIEW = "home"; if (LIVE) localStorage.removeItem("raza-live-session"); render(); };
+
+function renderLogin(){
+  $("#app").innerHTML = `
+  <div class="card loginbox">
+    <div class="loginhero"><img src="logo.jpg" alt="Raza Academy logo">
+      <h2>RAZA ACADEMY</h2><p>We Seek, We Strive, We Soar</p>
+      <div class="small">Online Test Portal · Taqwa Colony, Jhang City</div></div>
+    <h2 style="margin-top:14px">Login</h2>
+    <p class="small">Use your code and academy password.</p>
+    <form onsubmit="event.preventDefault();doLogin()">
+    <label>Code</label><input id="loginCode" autocomplete="username" placeholder="e.g. RA-9B-014">
+    <label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Password">
+    <div style="margin-top:15px"><button type="submit" class="btn green" style="width:100%;padding:14px;font-size:16px">Login</button></div>
+    </form>
+    ${LIVE ? "" : `
+    <div class="privacy"><b>Demo login</b> — one tap:</div>
+    <div class="demo-btns">
+      <button class="btn" onclick="demoLogin('admin','admin123')">Admin Demo · admin / admin123</button>
+      <button class="btn gold" onclick="demoLogin('T-04','teacher123')">Teacher Demo · T-04 / teacher123</button>
+      <button class="btn green" onclick="demoLogin('RA-9B-014','student123')">Student Demo · RA-9B-014 / student123</button>
+    </div>
+    <p class="small"><button class="btn light" onclick="resetDemo()">Reset demo data</button></p>`}
+    <div class="privacy"><b>Privacy:</b> No direct teacher–student contact.</div>
+  </div>`;
+}
+window.resetDemo = ()=>{ localStorage.removeItem(LS_KEY); loadDemo(); toast("Demo data reset."); render(); };
+window.demoLogin = (code, pass)=>{ $("#loginCode").value = code; $("#loginPass").value = pass; doLogin(); };
+window.doLogin = async ()=>{
+  const code = $("#loginCode").value.trim(), pass = $("#loginPass").value;
+  if (!code || !pass) return toast("Enter code and password.");
+  if (LIVE) return liveLogin(code, pass);
+  const u = DB.users.find(x=>x.code.toLowerCase()===code.toLowerCase() && x.password===pass);
+  if (!u) return toast("Wrong code or password.");
+  if (u.status === "blocked") return toast("Account blocked. Contact academy.");
+  if (u.status === "inactive") return toast("Account inactive. Contact academy.");
+  ME = u; VIEW = "home"; audit("Login hua"); persist(); render();
+  toast("Welcome, " + esc(u.name) + "!");
+};
+
+/* ---------------- ADMIN ---------------- */
+function renderAdmin(){
+  const nav = navHTML([["home","Dashboard"],["tests","Tests"],["people","People"],["analytics","Analytics"],["settings","Settings"]]);
+  let body = "";
+  if (VIEW === "home"){
+    const submitted = DB.subs.filter(s=>s.status==="submitted").length;
+    const checked = DB.subs.filter(s=>s.status==="checked").length;
+    let missing = 0, pending = 0;
+    DB.tests.forEach(t=>studentsOfClass(t.classId).forEach(st=>{ const k = submissionState(t,st).key; if(k==="missing")missing++; if(k==="pending")pending++; }));
+    body = `
+    <div class="grid">
+      <div class="card"><div class="num">${DB.users.filter(u=>u.role==="student"&&u.status==="active").length}</div><div class="label">Active Students</div></div>
+      <div class="card"><div class="num">${DB.users.filter(u=>u.role==="teacher"&&u.status==="active").length}</div><div class="label">Active Teachers</div></div>
+      <div class="card"><div class="num">${DB.tests.length}</div><div class="label">Total Tests</div></div>
+      <div class="card"><div class="num">${submitted}</div><div class="label">Pending Checking</div></div>
+      <div class="card"><div class="num">${checked}</div><div class="label">Checked Papers</div></div>
+      <div class="card"><div class="num">${missing}</div><div class="label">Missing</div></div>
+    </div>
+    <h2>Live Monitoring</h2>
+    <div class="tablewrap"><table><tr><th>Test</th><th>Class / Subject</th><th>Deadline</th><th>Submitted</th><th>Checked</th><th>Pending / Missing</th></tr>
+    ${DB.tests.map(t=>{ const sts = studentsOfClass(t.classId);
+      const sub = sts.filter(st=>subFor(t.id,st.id)).length;
+      const chk = sts.filter(st=>{const s=subFor(t.id,st.id); return s&&s.status==="checked";}).length;
+      const mis = sts.filter(st=>submissionState(t,st).key==="missing").length;
+      return `<tr><td><b>${esc(t.title)}</b></td><td>${esc(className(t.classId))} / ${esc(t.subject)}</td><td>${fmtDate(t.deadline)}</td><td>${sub} / ${sts.length}</td><td>${chk}</td><td>${sts.length-sub} pending${mis?` · <span class="badge late">${mis} missing</span>`:""}</td></tr>`;}).join("")}
+    </table></div>
+    <h2>Teacher Checking</h2>
+    <div class="tablewrap"><table><tr><th>Teacher</th><th>Subjects</th><th>Papers</th><th>Checked</th><th>Pending</th></tr>
+    ${DB.users.filter(u=>u.role==="teacher").map(tc=>{
+      const mine = DB.subs.filter(s=>{const t=testById(s.testId); return t && t.teacherId===tc.id;});
+      return `<tr><td><b>${esc(tc.code)}</b> ${esc(tc.name)}</td><td>${esc(tc.subjects.join(", "))}</td><td>${mine.length}</td><td>${mine.filter(s=>s.status==="checked").length}</td><td>${mine.filter(s=>s.status==="submitted").length}</td></tr>`;}).join("")}
+    </table></div>
+    ${adminAlertsHTML()}
+    ${announcementsHTML("admin")}
+    <div class="card"><h3>New Announcement</h3>
+      <label>Title</label><input id="annTitle" placeholder="e.g. Test Schedule">
+      <label>Message</label><textarea id="annBody" rows="2"></textarea>
+      <label>For</label><select id="annAudience"><option value="all">All</option><option value="students">Students</option><option value="teachers">Teachers</option></select>
+      <div style="margin-top:10px"><button class="btn green" onclick="addAnnouncement()">Publish</button></div>
+    </div>
+    <button class="btn gold" onclick="exportStats()">Download Stats CSV</button>
+    <button class="btn light" onclick="printTeacherReport()">Teacher Report Print</button>`;
+  }
+  else if (VIEW === "tests"){
+    body = `
+    <div class="two">
+      <div class="card"><h3>New Test</h3>
+        <label>Test Name</label><input id="ntTitle" placeholder="e.g. Chapter 5 Test">
+        <label>Class</label><select id="ntClass">${DB.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
+        <label>Subject</label><select id="ntSubject">${DB.subjects.map(s=>`<option>${esc(s.name)}</option>`).join("")}</select>
+        <label>Checking Teacher</label><select id="ntTeacher">${DB.users.filter(u=>u.role==="teacher"&&u.status==="active").map(u=>`<option value="${u.id}">${esc(u.code)} — ${esc(u.subjects.join(", "))}</option>`).join("")}</select>
+        <label>Questions (one per line: Q1 | Topic | Marks)</label>
+        <textarea id="ntQuestions" rows="4" placeholder="Q1 | Algebra | 10&#10;Q2 | Geometry | 15"></textarea>
+        <p class="small">Total auto-calculated from questions.</p>
+        <label>Total marks (if no questions)</label><input id="ntTotal" type="number" value="50" min="1">
+        <label>Deadline</label><input id="ntDeadline" type="datetime-local">
+        <label>Instructions</label><textarea id="ntInst" rows="2" placeholder="e.g. Attempt all questions"></textarea>
+        <label>Question Paper (PDF / image)</label><input id="ntPaper" type="file" accept="application/pdf,image/*">
+        <div style="margin-top:13px"><button class="btn green" onclick="createTest()">Assign Paper</button></div>
+        <p class="small">Visible to selected class only.</p>
+      </div>
+      <div><h3 style="margin-top:2px">Tests</h3>${searchBox("Search tests…")}
+      ${DB.tests.map(t=>`<div class="card filter-item" style="margin-bottom:11px"><b>${esc(t.title)}</b> — ${esc(t.subject)}<br>
+        <span class="small">${esc(className(t.classId))} · Total ${t.total} · Deadline ${fmtDate(t.deadline)} · Teacher ${esc((userById(t.teacherId)||{}).code||"—")}${t.questions&&t.questions.length?`<br>${t.questions.map(q=>esc(q.label)+" "+esc(q.topic)+" ("+q.total+")").join(" · ")}`:""}</span><br>
+        <button class="btn light" onclick="viewTestSubs('${t.id}')">Submissions</button>
+        <button class="btn light" onclick="downloadQuestion('${t.id}')">Paper Download</button>
+        <button class="btn red" onclick="deleteTest('${t.id}')">Delete</button>
+        <div id="subs-${t.id}"></div></div>`).join("") || `<p class="small">No tests yet.</p>`}
+      </div>
+    </div>`;
+  }
+  else if (VIEW === "people"){
+    const row = u => `<tr><td><b>${esc(u.code)}</b></td><td>${esc(u.name)}</td>
+      <td>${u.role==="student" ? esc(className(u.classId)) : esc(u.subjects.join(", "))}</td>
+      <td><span class="badge ${u.status==="active"?"ok":u.status==="blocked"?"late":"grey"}">${esc(u.status)}</span></td>
+      <td>
+        <button class="btn light" onclick="editUser('${u.id}')">Edit</button>
+        ${u.status!=="blocked" ? `<button class="btn red" onclick="setStatus('${u.id}','blocked')">Block</button>` : `<button class="btn green" onclick="setStatus('${u.id}','active')">Unblock</button>`}
+        ${u.status==="active" ? `<button class="btn gold" onclick="setStatus('${u.id}','inactive')">Inactive</button>` : u.status==="inactive" ? `<button class="btn green" onclick="setStatus('${u.id}','active')">Active</button>` : ""}
+      </td></tr>`;
+    body = `
+    <div class="two">
+      <div class="card"><h3>Add Student / Teacher</h3>
+        <label>Role</label><select id="nuRole"><option value="student">Student</option><option value="teacher">Teacher</option></select>
+        <label>Name (admin only)</label><input id="nuName" placeholder="Full name">
+        <label>Code (login)</label><input id="nuCode" placeholder="RA-9B-015 / T-10">
+        <label>Password</label><input id="nuPass" placeholder="Min. 6 characters">
+        <label>Class (students)</label><select id="nuClass">${DB.classes.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select>
+        <label>Subjects (teachers, comma separated)</label><input id="nuSubjects" placeholder="e.g. Mathematics, Physics">
+        <div style="margin-top:13px"><button class="btn green" onclick="addUser()">Add</button></div>
+        <p class="small">Teachers see student code only. No contact details.</p>
+      </div>
+      <div class="card"><h3>Classes & Subjects</h3>
+        <p class="small"><b>Classes:</b> ${DB.classes.map(c=>esc(c.name)).join(" · ")}</p>
+        <label>New Class</label><input id="ncName" placeholder="e.g. 9th Girls">
+        <button class="btn" onclick="addClass()">Add Class</button>
+        <p class="small" style="margin-top:14px"><b>Subjects:</b> ${DB.subjects.map(s=>esc(s.name)).join(" · ")}</p>
+        <label>New Subject</label><input id="nsName" placeholder="e.g. Computer">
+        <button class="btn" onclick="addSubject()">Add Subject</button>
+      </div>
+    </div>
+    <div class="card"><h3>Bulk Import (CSV)</h3>
+      <p class="small">One per line: <b>Name, Class, Code</b> (code blank = auto). Teachers: <b>Name, Teacher, Subjects</b> — e.g. Ahmed Khan, Teacher, Mathematics; Physics</p>
+      <label>CSV File</label><input type="file" id="bulkFile" accept=".csv,text/csv,text/plain">
+      <label>Or Paste CSV</label><textarea id="bulkText" rows="4" placeholder="Ahmed Raza, 9th Boys, RA-9B-015&#10;Fatima Noor, 10th Girls,"></textarea>
+      <div style="margin-top:10px"><button class="btn green" onclick="bulkImport()">Import</button></div>
+      <div id="bulkResult"></div>
+    </div>
+    <h2>Students</h2>${searchBox("Search students…")}
+    <div class="tablewrap"><table><tr><th>Code</th><th>Naam</th><th>Class</th><th>Status</th><th>Action</th></tr>
+    ${DB.users.filter(u=>u.role==="student").map(row).join("")}</table></div>
+    <h2>Teachers</h2>${searchBox("Search teachers…")}
+    <div class="tablewrap"><table><tr><th>Code</th><th>Naam</th><th>Subjects</th><th>Status</th><th>Action</th></tr>
+    ${DB.users.filter(u=>u.role==="teacher").map(row).join("")}</table></div>`;
+  }
+  else if (VIEW === "progress" || VIEW === "analytics"){
+    const subjects=[...new Set(DB.tests.map(t=>t.subject))];
+    const weakTopics=topicStats(null).slice(0,8);
+    body = `<h2>Analytics</h2>
+    <div class="card"><h3>Class / Subject Heatmap</h3>
+      <div class="tablewrap"><table><tr><th>Class</th>${subjects.map(s=>`<th>${esc(s)}</th>`).join("")}</tr>
+      ${DB.classes.map(c=>`<tr><td><b>${esc(c.name)}</b></td>${subjects.map(su=>{const a=classSubjectAvg(c.id,su);
+        return `<td class="heat ${heatClass(a.pct)}">${a.pct==null?"—":a.pct+"%"}</td>`;}).join("")}</tr>`).join("")}
+      </table></div></div>
+    <div class="two">
+      <div class="card"><h3>Weakest Topics</h3>
+      ${weakTopics.map(r=>`<p style="margin:7px 0 2px"><b>${esc(r.key)}</b> — ${r.obtained}/${r.total} · <b>${r.pct}%</b> <span class="small">(${r.attempts} attempts)</span></p>
+        <div class="progress"><div class="bar" style="width:${r.pct}%"></div></div>`).join("")||`<p class="small">No topic data yet.</p>`}</div>
+      <div class="card"><h3>Teacher Intelligence</h3>
+      <div class="tablewrap"><table><tr><th>Teacher</th><th>Pending</th><th>Avg Time</th><th>Late</th></tr>
+      ${DB.users.filter(u=>u.role==="teacher").map(tc=>{const s=teacherStats(tc.id);
+        return `<tr><td><b>${esc(tc.code)}</b></td><td>${s.pending}</td><td>${fmtHours(s.avgHours)}</td>
+        <td>${s.latePending+s.lateChecked?`<span class="badge late">${s.latePending+s.lateChecked}</span>`:"0"}</td></tr>`;}).join("")}
+      </table></div>
+      <button class="btn light" onclick="printTeacherReport()">Teacher Report Print</button></div>
+    </div>
+    <h2>Student Progress</h2>${searchBox("Search students…")}
+    <p>${DB.classes.map(c=>`<button class="btn light" onclick="printClassReport('${c.id}')">${esc(c.name)} Result Sheet</button>`).join("")}</p>
+    ${DB.users.filter(u=>u.role==="student").map(st=>{
+      const given = DB.subs.filter(s=>s.studentId===st.id).length;
+      const checked = DB.subs.filter(s=>s.studentId===st.id && s.status==="checked").length;
+      return `<div class="card filter-item"><h3>${esc(st.code)} · ${esc(st.name)} <span class="badge info">${esc(className(st.classId))}</span></h3>
+        <span class="badge info">Overall ${overallPct(st.id)}%</span>
+        <span class="small">Given: ${given} · Checked: ${checked} · Pending: ${given-checked}</span>
+        ${progressHTML(st.id)}
+        <button class="btn light" onclick="printStudentReport('${st.id}')">Progress Report Print</button></div>`;}).join("")}`;
+  }
+  else if (VIEW === "settings"){
+    body = `
+    <div class="two">
+      <div class="card"><h3>Auto-Delete</h3>
+        <p class="small">Paper files delete after checked result. Marks and stats stay. Unchecked papers never delete.</p>
+        <label>Period</label>
+        <select id="setDays"><option value="7" ${DB.settings.deleteDays===7?"selected":""}>7 days</option><option value="10" ${DB.settings.deleteDays===10?"selected":""}>10 days</option></select>
+        <label>Late Submission</label>
+        <select id="setLate">
+          <option value="block" ${DB.settings.latePolicy==="block"?"selected":""}>Block after deadline</option>
+          <option value="grace" ${DB.settings.latePolicy==="grace"?"selected":""}>Grace period</option>
+          <option value="allow" ${DB.settings.latePolicy==="allow"?"selected":""}>Always allow (marked late)</option>
+        </select>
+        <label>Grace Hours</label><input id="setGrace" type="number" min="0" value="${DB.settings.graceHours||12}">
+        <label>Teacher Checking Deadline (days after test deadline)</label>
+        <input id="setCheckDays" type="number" min="1" value="${DB.settings.checkDays||2}">
+        <div style="margin-top:12px"><button class="btn green" onclick="saveSettings()">Save</button>
+        <button class="btn light" onclick="runSweep()">Run Auto-Delete Now</button></div>
+      </div>
+      <div class="card"><h3>System</h3>
+        <p class="small">Mode: <b>${LIVE ? "LIVE" : "DEMO"}</b><br>
+        No card used. Accounts in Ali's name.</p>
+        <button class="btn gold" onclick="exportStats()">Download Stats CSV</button>
+      </div>
+    </div>
+    <h2>Audit Log</h2>${searchBox("Search audit log…")}
+    <button class="btn light" onclick="exportAudit()">Download Audit CSV</button>
+    <div class="tablewrap"><table><tr><th>Time</th><th>User</th><th>Action</th></tr>
+    ${DB.audit.slice(0,80).map(a=>`<tr><td>${fmtDate(a.at)}</td><td>${esc(a.actor)}</td><td>${esc(a.action)}</td></tr>`).join("")}
+    </table></div>`;
+  }
+  $("#app").innerHTML = nav + body;
+}
+function adminAlertsHTML(){
+  const dec=decliningStudents();
+  const lateTeachers=DB.users.filter(u=>u.role==="teacher").map(tc=>({tc,s:teacherStats(tc.id)}))
+    .filter(x=>x.s.latePending>0);
+  const rechecks=DB.subs.filter(x=>x.recheck && x.recheck.status==="requested");
+  if(!dec.length && !lateTeachers.length && !rechecks.length)
+    return `<div class="card"><h3>Alerts</h3><p class="small">No alerts.</p></div>`;
+  return `<div class="card alertcard"><h3>Alerts</h3>
+    ${rechecks.map(x=>{const t=testById(x.testId),st=userById(x.studentId);
+      return `<p><span class="badge wait">Recheck</span> <b>${esc(st?st.code:"—")}</b> · ${esc(t?t.title:"")} — ${esc(x.recheck.reason||"")}
+      <button class="btn green" onclick="decideRecheck('${x.id}',true)">Approve</button>
+      <button class="btn red" onclick="decideRecheck('${x.id}',false)">Reject</button></p>`;}).join("")}
+    ${dec.map(d=>`<p><span class="badge late">Progress Drop</span> <b>${esc(d.student.code)}</b> ${esc(d.student.name)} — ${d.prevAvg}% → ${d.last}% (−${d.drop})</p>`).join("")}
+    ${lateTeachers.map(x=>`<p><span class="badge late">Late Checking</span> <b>${esc(x.tc.code)}</b> — ${x.s.latePending} paper(s) past checking deadline</p>`).join("")}
+  </div>`;
+}
+window.addAnnouncement=()=>{
+  const title=$("#annTitle").value.trim(), body=$("#annBody").value.trim();
+  if(!title||!body) return toast("Title and message required.");
+  DB.announcements=DB.announcements||[];
+  DB.announcements.unshift({id:uid("ann"),title,body,audience:$("#annAudience").value,at:Date.now(),by:ME.code});
+  audit("Announcement: "+title); persist(); render(); toast("Announcement published.");
+};
+window.decideRecheck=(sid,approve)=>{
+  const x=DB.subs.find(v=>v.id===sid); if(!x||!x.recheck) return;
+  x.recheck.status=approve?"approved":"rejected"; x.recheck.decidedAt=Date.now();
+  if(approve){ x.status="submitted"; x.recheckApproved=true; }
+  audit("Recheck "+(approve?"approved":"rejected")+": "+sid);
+  persist(); render(); toast(approve?"Sent back to teacher for recheck.":"Recheck rejected.");
+};
+window.createTest = async ()=>{
+  const title = $("#ntTitle").value.trim();
+  const questions = $("#ntQuestions").value.split("\n").map(l=>l.trim()).filter(Boolean).map((l,i)=>{
+    const parts=l.split("|").map(x=>x.trim());
+    return {id:(LIVE?uid("q"):"q"+(i+1)), label:parts[0]||("Q"+(i+1)), topic:parts[1]||"General", total:Number(parts[2])||0};
+  }).filter(q=>q.total>0);
+  const total = questions.length ? questions.reduce((a,q)=>a+q.total,0) : Number($("#ntTotal").value);
+  const dl = $("#ntDeadline").value ? new Date($("#ntDeadline").value).getTime() : Date.now()+DAY;
+  if (!title || !total) return toast("Test name and total marks required.");
+  const f = $("#ntPaper").files[0];
+  const up = f ? await processUpload(f) : null;
+  const t = {id:uid("t"), title, classId:$("#ntClass").value, subject:$("#ntSubject").value, teacherId:$("#ntTeacher").value,
+    date:Date.now(), deadline:dl, total, questions, instructions:$("#ntInst").value.trim(),
+    paperName: up?up.name:"", paperData: up?up.data:"", createdAt:Date.now()};
+  DB.tests.unshift(t); audit("Test created: " + title + " (" + t.subject + ", " + className(t.classId) + ")"); persist(); render();
+  toast("Paper assigned to " + esc(className(t.classId)) + ".");
+};
+window.deleteTest = async (id)=>{ if(!confirm("Delete this test and its submissions?")) return;
+  DB.tests = DB.tests.filter(t=>t.id!==id); DB.subs = DB.subs.filter(s=>s.testId!==id);
+  audit("Test delete kiya: " + id);
+  if (LIVE){ try { await sbFetch("/rest/v1/tests?id=eq." + id, {method:"DELETE"}); } catch(e){ toast("Live delete error: " + esc(e.message)); } }
+  persist(); render(); };
+window.viewTestSubs = (tid)=>{
+  const t = testById(tid), el = $("#subs-"+tid);
+  el.innerHTML = `<div class="tablewrap"><table><tr><th>Student Code</th><th>Status</th><th>Submit Time</th><th>Marks</th><th>Action</th></tr>
+  ${studentsOfClass(t.classId).map(st=>{ const s = subFor(tid, st.id), stt = submissionState(t, st);
+    return `<tr><td>${esc(st.code)}</td><td><span class="badge ${stt.cls}">${stt.label}</span></td><td>${s?fmtDate(s.submittedAt):"—"}</td>
+    <td>${s&&s.status==="checked" ? s.obtained+"/"+t.total : "—"}</td>
+    <td>${s ? `<button class="btn light" onclick="adminReopen('${s.id}')">Reopen</button>` : ""}</td></tr>`;}).join("")}
+  </table></div>`;
+};
+window.adminReopen = async (sid)=>{ const s = DB.subs.find(x=>x.id===sid); if(!s) return;
+  if(!confirm("Reopen submission? Student can upload again.")) return;
+  DB.subs = DB.subs.filter(x=>x.id!==sid); audit("Submission reopen ki: " + sid);
+  if (LIVE){ try { await sbFetch("/rest/v1/submissions?id=eq." + sid, {method:"DELETE"}); } catch(e){ toast("Live reopen error: " + esc(e.message)); } }
+  persist(); render(); toast("Submission reopened."); };
+window.addUser = ()=>{
+  if (LIVE) return toast("Live mode: create login in Supabase first (see HANDOVER.md). Edit / block / inactive here.");
+  const role=$("#nuRole").value, name=$("#nuName").value.trim(), code=$("#nuCode").value.trim(), pass=$("#nuPass").value;
+  if(!name||!code||pass.length<6) return toast("Name, code and 6+ character password required.");
+  if(DB.users.some(u=>u.code.toLowerCase()===code.toLowerCase())) return toast("Code already exists.");
+  DB.users.push({id:uid("u"), role, name, code, password:pass, status:"active",
+    classId: role==="student" ? $("#nuClass").value : "",
+    subjects: role==="teacher" ? $("#nuSubjects").value.split(",").map(x=>x.trim()).filter(Boolean) : []});
+  audit("Added " + role + ": " + code); persist(); render(); toast(esc(code) + " added.");
+};
+window.editUser = (id)=>{ const u=userById(id); if(!u) return;
+  const name = prompt("Name:", u.name); if(name===null) return; u.name = name.trim()||u.name;
+  if(u.role==="teacher"){ const s = prompt("Subjects (comma se alag):", u.subjects.join(", ")); if(s!==null) u.subjects = s.split(",").map(x=>x.trim()).filter(Boolean); }
+  if (!LIVE){ const p = prompt("New password (blank = keep):", ""); if(p) u.password = p; }
+  audit("Edited user: " + u.code); persist(); render(); };
+window.setStatus = (id, status)=>{ const u=userById(id); if(!u) return; u.status=status;
+  audit(u.code + " set " + status); persist(); render(); toast(esc(u.code) + " is now " + status + "."); };
+window.bulkImport=async ()=>{
+  let text=$("#bulkText").value.trim();
+  const f=$("#bulkFile").files[0];
+  if(f) text=await f.text();
+  if(!text) return toast("Select CSV file or paste CSV.");
+  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean)
+    .filter(l=>!/^name\s*,/i.test(l));
+  const created=[]; let skipped=0;
+  const genCode=(prefix)=>{ let n=1,c;
+    do{ c=prefix+String(n).padStart(3,"0"); n++; }while(DB.users.some(u=>u.code.toLowerCase()===c.toLowerCase()));
+    return c; };
+  const genPass=()=>Math.random().toString(36).slice(2,8);
+  lines.forEach(line=>{
+    const parts=line.split(",").map(x=>x.trim());
+    const name=parts[0]; if(!name){skipped++;return;}
+    const isTeacher=/^teacher$/i.test(parts[1]||"");
+    if(isTeacher){
+      const code=genCode("T-"), pass=genPass();
+      const subjects=(parts[2]||"").split(";").map(x=>x.trim()).filter(Boolean);
+      if(!LIVE) DB.users.push({id:uid("u"),role:"teacher",name,code,password:pass,status:"active",classId:"",subjects});
+      created.push({name,code,pass,role:"teacher"});
+    }else{
+      let cls=DB.classes.find(c=>c.name.toLowerCase()===(parts[1]||"").toLowerCase());
+      if(!cls && parts[1]){ cls={id:uid("c"),name:parts[1]}; DB.classes.push(cls); }
+      if(!cls){skipped++;return;}
+      let code=parts[2]||genCode("RA-");
+      if(DB.users.some(u=>u.code.toLowerCase()===code.toLowerCase())){skipped++;return;}
+      const pass=genPass();
+      if(!LIVE) DB.users.push({id:uid("u"),role:"student",name,code,password:pass,status:"active",classId:cls.id,subjects:[]});
+      created.push({name,code,pass,role:"student"});
+    }
+  });
+  audit("Bulk import: "+created.length+" added, "+skipped+" skipped");
+  persist();
+  const csv="Name,Code,Password,Role\n"+created.map(c=>[c.name,c.code,c.pass,c.role].map(x=>`"${x}"`).join(",")).join("\n");
+  window._bulkCSV=csv;
+  $("#bulkResult").innerHTML=`<p class="small"><b>${created.length} ${LIVE?"logins generated":"added"}</b> · ${skipped} skipped. ${LIVE?"Live mode: create these logins in Supabase Authentication (email = code@raza-academy.local), then paste the profile lines Rumi gives you. Codes/passwords below — download and keep safe.":""}</p>
+    <div class="tablewrap"><table><tr><th>Name</th><th>Code</th><th>Password</th><th>Role</th></tr>
+    ${created.map(c=>`<tr><td>${esc(c.name)}</td><td><b>${esc(c.code)}</b></td><td>${esc(c.pass)}</td><td>${esc(c.role)}</td></tr>`).join("")}</table></div>
+    <button class="btn gold" onclick="downloadData('new-logins.csv','data:text/csv;charset=utf-8,'+encodeURIComponent(window._bulkCSV))">Download Logins CSV</button>`;
+  toast(created.length+" user(s) imported.");
+};
+window.addClass = ()=>{ const n=$("#ncName").value.trim(); if(!n) return toast("Enter class name.");
+  DB.classes.push({id:uid("c"), name:n}); audit("Class added: "+n); persist(); render(); };
+window.addSubject = ()=>{ const n=$("#nsName").value.trim(); if(!n) return toast("Enter subject name.");
+  DB.subjects.push({id:uid("s"), name:n}); audit("Subject added: "+n); persist(); render(); };
+window.saveSettings = ()=>{ DB.settings.deleteDays = Number($("#setDays").value);
+  DB.settings.latePolicy = $("#setLate").value;
+  DB.settings.graceHours = Number($("#setGrace").value)||0;
+  DB.settings.checkDays = Number($("#setCheckDays").value)||2;
+  audit("Settings saved: delete " + DB.settings.deleteDays + "d, late " + DB.settings.latePolicy + ", check " + DB.settings.checkDays + "d");
+  persist(); toast("Settings saved."); };
+window.exportAudit = ()=>{
+  const csv = "Time,User,Action\n" + DB.audit.map(a=>[new Date(a.at).toISOString(),a.actor,a.action]
+    .map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
+  downloadData("raza-audit-log.csv", "data:text/csv;charset=utf-8," + encodeURIComponent(csv));
+};
+window.runSweep = ()=>{ const c = autoDeleteSweep(); render(); toast(c ? "Auto-delete done." : "Nothing to delete."); };
+window.exportStats = ()=>{
+  const rows = [["Student Code","Class","Test","Subject","Status","Obtained","Total","Percentage","Checked At","Files Deleted"]];
+  DB.subs.forEach(s=>{ const t=testById(s.testId), st=userById(s.studentId); if(!t||!st) return;
+    rows.push([st.code, className(st.classId), t.title, t.subject, s.status, s.obtained??"", t.total,
+      s.status==="checked" ? Math.round(s.obtained/t.total*100)+"%" : "", s.checkedAt?new Date(s.checkedAt).toISOString():"", s.filesDeleted?"yes":"no"]); });
+  const csv = rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
+  downloadData("raza-academy-test-stats.csv", "data:text/csv;charset=utf-8," + encodeURIComponent(csv));
+};
+
+/* ---------------- TEACHER ---------------- */
+function teacherSubs(){ return DB.subs.filter(s=>{ const t=testById(s.testId); return t && t.teacherId===ME.id; }); }
+function renderTeacher(){
+  const nav = navHTML([["home","Papers"],["stats","My Stats"]]);
+  let body = "";
+  if (MARK) body = markingHTML();
+  else if (VIEW === "stats"){
+    const mine = teacherSubs().filter(s=>s.status==="checked").sort((a,b)=>b.checkedAt-a.checkedAt);
+    const ts=teacherStats(ME.id);
+    body = `${announcementsHTML("teachers")}<div class="grid">
+      <div class="card"><div class="num">${mine.length}</div><div class="label">Checked</div></div>
+      <div class="card"><div class="num">${ts.pending}</div><div class="label">Pending</div></div>
+      <div class="card"><div class="num">${fmtHours(ts.avgHours)}</div><div class="label">Avg Checking Time</div></div>
+      <div class="card"><div class="num">${ts.latePending}</div><div class="label">Past Deadline</div></div></div>
+    <h2>Checked Papers</h2>
+    <div class="tablewrap"><table><tr><th>Student Code</th><th>Test</th><th>Marks</th><th>Checked On</th><th>Files</th></tr>
+    ${mine.map(s=>{const t=testById(s.testId), st=userById(s.studentId);
+      return `<tr><td>${esc(st?st.code:"—")}</td><td>${esc(t?t.title:"")} (${esc(t?t.subject:"")})</td><td>${s.obtained}/${t?t.total:""}</td><td>${fmtDate(s.checkedAt)}</td>
+      <td>${s.filesDeleted?'<span class="badge grey">Deleted</span>':'<span class="badge info">Available</span>'}</td></tr>`;}).join("") || `<tr><td colspan="5">No checked papers yet.</td></tr>`}
+    </table></div>`;
+  } else {
+    const pend = teacherSubs().filter(s=>s.status==="submitted").sort((a,b)=>a.submittedAt-b.submittedAt);
+    const done = teacherSubs().filter(s=>s.status==="checked").sort((a,b)=>b.checkedAt-a.checkedAt);
+    const ts2=teacherStats(ME.id);
+    body = `
+    <div class="privacy"><b>Privacy:</b> Student code only. No name or contact.</div>
+    ${announcementsHTML("teachers")}
+    ${ts2.latePending?`<div class="card alertcard"><h3>Checking Deadline Alert</h3><p class="small"><b>${ts2.latePending} paper(s)</b> past checking deadline. Please check first.</p></div>`:""}
+    <div class="grid">
+      <div class="card"><div class="num">${teacherSubs().length}</div><div class="label">Papers</div></div>
+      <div class="card"><div class="num">${done.length}</div><div class="label">Checked</div></div>
+      <div class="card"><div class="num">${pend.length}</div><div class="label">Pending Checking</div></div>
+    </div>
+    <h2>To Check</h2>${searchBox("Search papers…")}
+    <div class="tablewrap"><table><tr><th>Student Code</th><th>Test</th><th>Submit Time</th><th>Status</th><th>Action</th></tr>
+    ${pend.map(s=>{const t=testById(s.testId), st=userById(s.studentId);
+      return `<tr><td><b>${esc(st?st.code:"—")}</b></td><td>${esc(t.title)} (${esc(t.subject)})</td><td>${fmtDate(s.submittedAt)}</td>
+      <td><span class="badge ${s.late?"late":"wait"}">${s.late?"Late":"Pending"}</span>
+      ${s.recheckApproved?'<span class="badge info">Recheck</span>':""}
+      <br><span class="small">${Date.now()>checkDeadline(t)?'<b style="color:#a51f1f">Past checking deadline</b>':"Check by "+fmtDate(checkDeadline(t))}</span></td>
+      <td><button class="btn green" onclick="openMarking('${s.id}')">Check</button></td></tr>`;}).join("") || `<tr><td colspan="5">No pending papers.</td></tr>`}
+    </table></div>
+    <h2>Checked Papers</h2>
+    <div class="tablewrap"><table><tr><th>Student Code</th><th>Test</th><th>Marks</th><th>Checked On</th><th>Delete Countdown</th></tr>
+    ${done.map(s=>{const t=testById(s.testId), st=userById(s.studentId);
+      return `<tr><td>${esc(st?st.code:"—")}</td><td>${esc(t.title)}</td><td><b>${s.obtained}/${t.total}</b></td><td>${fmtDate(s.checkedAt)}</td><td>${deleteCountdown(s)}</td></tr>`;}).join("") || `<tr><td colspan="5">No checked papers yet.</td></tr>`}
+    </table></div>`;
+  }
+  $("#app").innerHTML = nav + body;
+  if (MARK) initMarkCanvas();
+}
+window.openMarking = (sid)=>{ MARK = {subId:sid, tool:"pen", color:"#d64545"}; render(); };
+window.closeMarking = ()=>{ MARK = null; render(); };
+function markingHTML(){
+  const s = DB.subs.find(x=>x.id===MARK.subId); if(!s){ MARK=null; return ""; }
+  const t = testById(s.testId), st = userById(s.studentId);
+  const isImg = /^data:image\//.test(s.fileData||"");
+  return `
+  <button class="btn light" onclick="closeMarking()">← Back</button>
+  <h2>Marking — ${esc(t.title)} (${esc(t.subject)})</h2>
+  <p class="small"><b>Student Code:</b> ${esc(st?st.code:"—")} · <b>Class:</b> ${esc(className(t.classId))} · <b>Submit:</b> ${fmtDate(s.submittedAt)} · <b>Total Marks:</b> ${t.total}</p>
+  <div class="two">
+    <div>
+      <div class="tools">
+        <button class="btn light ${MARK.tool==="pen"?"on":""}" onclick="setTool('pen')">✎ Pen / Stylus</button>
+        <button class="btn light ${MARK.tool==="tick"?"on":""}" onclick="setTool('tick')">✓ Tick</button>
+        <button class="btn light ${MARK.tool==="cross"?"on":""}" onclick="setTool('cross')">✗ Cross</button>
+        <button class="btn light ${MARK.tool==="text"?"on":""}" onclick="setTool('text')">T Text Comment</button>
+        <button class="btn light" onclick="clearMarking()">Clear</button>
+        <button class="btn gold" onclick="downloadSolved('${s.id}')">Download / Print</button>
+      </div>
+      ${isImg
+        ? `<div class="paper" id="markWrap" style="padding:0"><img class="page" id="markImg" src="${s.fileData}" alt="solved paper"><canvas id="markCanvas" width="1000" height="1250"></canvas></div>
+           <p class="small">Mark with pen, tick, cross or text.</p>`
+        : filePreviewHTML(s.fileName, s.fileData, "") + `<p class="small">PDF: print, check, upload checked file below.</p>`}
+    </div>
+    <div class="card"><h3>Marks and Remarks</h3>
+      ${t.questions&&t.questions.length?`<p class="small"><b>Question-wise marks</b> — total auto-calculated.</p>
+      ${t.questions.map(q=>`<div class="qrow"><label>${esc(q.label)} · ${esc(q.topic)} <span class="small">/ ${q.total}</span></label>
+        <input class="qmark" data-qid="${q.id}" data-max="${q.total}" type="number" min="0" max="${q.total}" placeholder="0" oninput="sumQMarks()"></div>`).join("")}`:""}
+      <label>Total Marks</label><input value="${t.total}" readonly>
+      <label>Obtained Marks *</label><input id="mkObtained" type="number" min="0" max="${t.total}" placeholder="e.g. 42" ${t.questions&&t.questions.length?"readonly":""}>
+      <label>Remarks</label><textarea id="mkRemarks" rows="4" placeholder="e.g. Concept clear. Improve presentation."></textarea>
+      <label>Checked Paper Upload (if printed)</label>
+      <input id="mkCheckedFile" type="file" accept="application/pdf,image/*">
+      <div style="margin-top:14px"><button class="btn green" style="width:100%;padding:13px" onclick="submitChecked()">Submit Checked Paper</button></div>
+      <p class="small">Marks required. Progress updates automatically. Files delete after ${DB.settings.deleteDays} days; stats stay.</p>
+      <button class="btn light" onclick="reportPaper('${s.id}')">Report to Admin (unreadable / wrong upload)</button>
+    </div>
+  </div>`;
+}
+window.sumQMarks=()=>{
+  let sum=0,filled=0;
+  document.querySelectorAll(".qmark").forEach(inp=>{
+    if(inp.value!==""){filled++;sum+=Math.min(Number(inp.value)||0,Number(inp.dataset.max));}
+  });
+  $("#mkObtained").value=filled?sum:"";
+};
+window.setTool = (tool)=>{ MARK.tool = tool;
+  document.querySelectorAll(".tools .btn").forEach(b=>b.classList.remove("on"));
+  const names = {pen:"Pen", tick:"Tick", cross:"Cross", text:"Text"};
+  document.querySelectorAll(".tools .btn").forEach(b=>{ if(b.textContent.includes(names[tool])) b.classList.add("on"); });
+};
+window.reportPaper = (sid)=>{ audit("Teacher " + ME.code + " reported submission " + sid); persist();
+  toast("Reported to admin."); };
+let markCtx = null, drawing = false;
+function initMarkCanvas(){
+  const c = $("#markCanvas"); if(!c) return;
+  const img = $("#markImg");
+  const fit = ()=>{ if(img && img.naturalWidth){ const sc = Math.min(1, 1400/Math.max(img.naturalWidth, img.naturalHeight));
+    c.width = Math.round(img.naturalWidth*sc); c.height = Math.round(img.naturalHeight*sc); } };
+  if (img && img.complete) fit(); else if (img) img.onload = fit;
+  markCtx = c.getContext("2d"); markCtx.lineWidth = 4; markCtx.lineCap = "round"; markCtx.strokeStyle = MARK.color; markCtx.fillStyle = MARK.color;
+  const styleCtx = ()=>{ markCtx.lineWidth = Math.max(3, c.width/260); markCtx.lineCap = "round"; markCtx.strokeStyle = MARK.color; markCtx.fillStyle = MARK.color; };
+  const pos = (e)=>{ const r = c.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*c.width, y:(e.clientY-r.top)/r.height*c.height}; };
+  c.onpointerdown = (e)=>{ styleCtx(); const p = pos(e);
+    if (MARK.tool === "tick" || MARK.tool === "cross"){
+      const fs = Math.max(36, c.width/16); markCtx.font = "bold " + fs + "px Arial"; markCtx.fillText(MARK.tool==="tick" ? "✓" : "✗", p.x-fs/3, p.y+fs/3); return;
+    }
+    if (MARK.tool === "text"){ const txt = prompt("Comment:"); if(txt){ markCtx.font="bold " + Math.max(22, c.width/30) + "px Arial"; markCtx.fillText(txt, p.x, p.y); } return; }
+    drawing = true; markCtx.beginPath(); markCtx.moveTo(p.x, p.y); c.setPointerCapture(e.pointerId);
+  };
+  c.onpointermove = (e)=>{ if(!drawing) return; const p = pos(e); markCtx.lineTo(p.x, p.y); markCtx.stroke(); };
+  c.onpointerup = c.onpointercancel = ()=>{ drawing = false; };
+}
+window.clearMarking = ()=>{ const c=$("#markCanvas"); if(c) c.getContext("2d").clearRect(0,0,c.width,c.height); };
+window.submitChecked = async ()=>{
+  const s = DB.subs.find(x=>x.id===MARK.subId), t = testById(s.testId);
+  const qmarks={};
+  const qInputs=document.querySelectorAll(".qmark");
+  if(qInputs.length){
+    let allFilled=true;
+    qInputs.forEach(inp=>{ if(inp.value==="") allFilled=false;
+      qmarks[inp.dataset.qid]=Math.min(Number(inp.value)||0,Number(inp.dataset.max)); });
+    if(!allFilled) return toast("Enter marks for every question.");
+  }
+  const obtained = $("#mkObtained").value === "" ? null : Number($("#mkObtained").value);
+  if (obtained === null || isNaN(obtained)) return toast("Enter obtained marks first.");
+  if (obtained < 0 || obtained > t.total) return toast("Marks must be 0–" + t.total + ".");
+  const f = $("#mkCheckedFile").files[0];
+  if (f){ const up = await processUpload(f); s.checkedFileName = up.name; s.checkedFileData = up.data; }
+  const c = $("#markCanvas");
+  if (c) s.marking = c.toDataURL("image/png");
+  s.obtained = obtained; s.qmarks = qmarks; s.recheckApproved=false; s.remarks = $("#mkRemarks").value.trim();
+  s.status = "checked"; s.checkedAt = Date.now(); s.checkedBy = ME.id;
+  s.deleteAt = Date.now() + DB.settings.deleteDays*DAY; s.filesDeleted = false;
+  audit("Teacher " + ME.code + " checked: " + t.title + " · " + obtained + "/" + t.total);
+  MARK = null; persist(); render();
+  toast("Checked paper sent. Progress updated.");
+};
+
+/* ---------------- STUDENT ---------------- */
+function myTests(){ return DB.tests.filter(t=>t.classId===ME.classId).sort((a,b)=>b.createdAt-a.createdAt); }
+function renderStudent(){
+  const nav = navHTML([["home","My Tests"],["progress","My Progress"]]);
+  let body = "";
+  const given = DB.subs.filter(s=>s.studentId===ME.id);
+  const checked = given.filter(s=>s.status==="checked");
+  if (VIEW === "progress"){
+    body = `<div class="grid">
+      <div class="card"><div class="num">${overallPct(ME.id)}%</div><div class="label">Overall Progress</div><div class="progress"><div class="bar" style="width:${overallPct(ME.id)}%"></div></div></div>
+      <div class="card"><div class="num">${given.length}</div><div class="label">Given (${checked.length} checked · ${given.length-checked.length} pending)</div></div></div>
+    ${announcementsHTML("students")}
+    <div class="card"><h3>Subject-wise Progress</h3>${progressHTML(ME.id)}
+      ${subjectProgress(ME.id).map(r=>{const ca=classSubjectAvg(ME.classId,r.subject);
+        return ca.pct==null?"":`<p class="small"><b>${esc(r.subject)}:</b> You ${r.pct}% · Class average ${ca.pct}% (anonymous)</p>`;}).join("")}
+    </div>
+    <div class="card"><h3>Progress Trend</h3>${trendSVG(ME.id)}</div>
+    <div class="two">
+      <div class="card"><h3>Strong Topics</h3>
+      ${topicStats(ME.id).slice().sort((a,b)=>b.pct-a.pct).slice(0,4).map(r=>`<p style="margin:6px 0"><span class="badge ok">${r.pct}%</span> <b>${esc(r.key)}</b> <span class="small">${r.obtained}/${r.total}</span></p>`).join("")||`<p class="small">No topic data yet.</p>`}</div>
+      <div class="card"><h3>Weak Topics — Practice These</h3>
+      ${topicStats(ME.id).slice(0,4).map(r=>`<p style="margin:6px 0"><span class="badge ${r.pct<50?"late":"wait"}">${r.pct}%</span> <b>${esc(r.key)}</b> <span class="small">${r.obtained}/${r.total}</span></p>`).join("")||`<p class="small">No topic data yet.</p>`}</div>
+    </div>
+    <button class="btn gold" onclick="printStudentReport('${ME.id}')">My Progress Report Print</button>
+    <h2>Result Record</h2>
+    <div class="tablewrap"><table><tr><th>Test</th><th>Subject</th><th>Marks</th><th>Percentage</th><th>Remarks</th><th>Paper</th></tr>
+    ${checked.sort((a,b)=>b.checkedAt-a.checkedAt).map(s=>{const t=testById(s.testId);
+      return `<tr><td>${esc(t.title)}</td><td>${esc(t.subject)}</td><td><b>${s.obtained}/${t.total}</b></td><td>${Math.round(s.obtained/t.total*100)}%</td><td>${esc(s.remarks||"—")}</td>
+      <td>${s.filesDeleted?'<span class="badge grey">Files deleted</span>':deleteCountdown(s)}</td></tr>`;}).join("") || `<tr><td colspan="6">No checked papers yet.</td></tr>`}
+    </table></div>`;
+  } else {
+    body = `
+    <div class="privacy"><b>Privacy:</b> No teacher contact shown.</div>
+    ${announcementsHTML("students")}
+    <div class="grid">
+      <div class="card"><div class="num">${myTests().filter(t=>!subFor(t.id,ME.id) && Date.now()<=t.deadline).length}</div><div class="label">Active Tests</div></div>
+      <div class="card"><div class="num">${given.length-checked.length}</div><div class="label">Checking Pending</div></div>
+      <div class="card"><div class="num">${overallPct(ME.id)}%</div><div class="label">Overall Progress</div><div class="progress"><div class="bar" style="width:${overallPct(ME.id)}%"></div></div></div>
+    </div>
+    ${myTests().map(t=>{
+      const s = subFor(t.id, ME.id), stt = submissionState(t, ME);
+      return `<div class="card" style="margin-bottom:14px">
+        <h3>${esc(t.title)} — ${esc(t.subject)} <span class="badge ${stt.cls}">${stt.label}</span></h3>
+        <p class="small">Class: ${esc(className(t.classId))} · Total Marks: ${t.total} · Deadline: ${fmtDate(t.deadline)} · <b>${timeLeft(t.deadline)}</b><br>
+        ${t.questions&&t.questions.length?`Questions: ${t.questions.map(q=>esc(q.label)+" "+esc(q.topic)+" ("+q.total+")").join(" · ")}<br>`:""}
+        <b>Instructions:</b> ${esc(t.instructions||"—")}</p>
+        ${t.paperData ? `<button class="btn" onclick="downloadQuestion('${t.id}')">Question Paper</button>` : `<p class="small">Question paper not uploaded yet.</p>`}
+        ${!s && lateAllowed(t).ok ? `
+          <label>Upload Solved Paper (PDF / photos)</label>
+          <input type="file" id="up-${t.id}" accept="application/pdf,image/*" multiple>
+          <p class="small">Multiple pages allowed. Auto-compressed. Clear, bright photos only.${Date.now()>t.deadline?' <b>Late submission — marked late.</b>':""}</p>
+          <button class="btn green" onclick="submitSolved('${t.id}')">Submit Solved Paper</button>` : ""}
+        ${!s && !lateAllowed(t).ok ? `<p class="small"><b>Deadline passed.</b> Upload closed. Contact academy.</p>` : ""}
+        ${s && s.status==="submitted" ? `<p class="small">Submitted — ${fmtDate(s.submittedAt)}${s.late?" (late)":""}. Submission ID: ${esc(s.id)}. With teacher for checking.</p>` : ""}
+        ${s && s.status==="checked" ? `
+          <p><b>Marks: ${s.obtained} / ${t.total}</b> · Percentage: <b>${Math.round(s.obtained/t.total*100)}%</b></p>
+          <p class="small"><b>Teacher remarks:</b> ${esc(s.remarks||"—")}</p>
+          ${t.questions&&t.questions.length&&s.qmarks?`<p class="small"><b>Question-wise:</b> ${t.questions.map(q=>esc(q.label)+" "+esc(q.topic)+": <b>"+(s.qmarks[q.id]??"—")+"/"+q.total+"</b>").join(" · ")}</p>`:""}
+          ${s.recheck&&s.recheck.status==="requested"?`<p><span class="badge wait">Recheck requested — admin reviewing</span></p>`
+            :s.recheck&&s.recheck.status==="rejected"?`<p><span class="badge grey">Recheck rejected by admin</span></p>`
+            :!s.filesDeleted?`<button class="btn light" onclick="requestRecheck('${s.id}')">Request Recheck (via Admin)</button>`:""}
+          <p>${deleteCountdown(s)}</p>
+          ${!s.filesDeleted ? `
+            <button class="btn gold" onclick="toggleChecked('${s.id}')">View Checked Paper</button>
+            ${s.checkedFileData ? `<button class="btn light" onclick="downloadChecked('${s.id}')">Checked Paper Download</button>` : ""}
+            <div id="checked-${s.id}" class="hidden" style="margin-top:12px">${filePreviewHTML(s.checkedFileName||s.fileName, s.checkedFileData||s.fileData, s.marking)}</div>` : ""}` : ""}
+      </div>`;}).join("") || `<p class="small">No tests for your class yet.</p>`}`;
+  }
+  $("#app").innerHTML = nav + body;
+}
+window.requestRecheck=async (sid)=>{
+  const x=DB.subs.find(v=>v.id===sid); if(!x) return;
+  const reason=prompt("Recheck reason (admin will review; no direct teacher contact):");
+  if(!reason) return;
+  x.recheck={status:"requested",reason:reason.trim(),requestedAt:Date.now()};
+  audit("Student "+ME.code+" requested recheck: "+sid);
+  if(LIVE){ try{ await sbFetch("/rest/v1/rpc/request_recheck",{method:"POST",body:{p_submission:sid,p_reason:reason.trim()}}); }
+    catch(e){ toast("Recheck error: "+esc(e.message)); return; } }
+  else persist();
+  render(); toast("Recheck request sent to admin.");
+};
+window.toggleChecked = (sid)=>{ const el=$("#checked-"+sid); if(el) el.classList.toggle("hidden"); };
+window.submitSolved = async (tid)=>{
+  const t = testById(tid), input = $("#up-"+tid);
+  if (!input || !input.files.length) return toast("Select solved paper file(s) first.");
+  const lateInfo = lateAllowed(t);
+  if (!lateInfo.ok) return toast("Deadline passed. Upload closed.");
+  const files = Array.from(input.files);
+  // Duplicate pehchan: wahi file pehle upload ho chuki hai?
+  const hashes = [];
+  for (const f of files) hashes.push(await fileHash(f));
+  const hash = hashes.join("+");
+  if (DB.subs.some(x=>x.studentId===ME.id && x.fileHash===hash))
+    if (!confirm("This exact file was uploaded before. Upload again?")) return;
+  // Image quality warning
+  const warnings = [];
+  for (const f of files){ const w = await imageQuality(f); if (w) warnings.push(w); }
+  if (warnings.length && !confirm("Warning: " + warnings[0] + ". Teacher may not read it. Upload anyway?")) return;
+  toast("Preparing upload…");
+  const up = await processUploads(files);
+  const s = {id:uid("sub"), testId:tid, studentId:ME.id, status:"submitted", submittedAt:Date.now(), late:lateInfo.late,
+    fileName:up.name, fileData:up.data, pages:files.length, fileHash:hash, quality:warnings.join("; "),
+    obtained:null, qmarks:{}, remarks:"", checkedAt:null, checkedBy:"",
+    marking:"", checkedFileName:"", checkedFileData:"", deleteAt:null, filesDeleted:false};
+  DB.subs.push(s); audit("Student " + ME.code + " submitted: " + t.title + (lateInfo.late?" (late)":"") + " · " + files.length + " page(s)");
+  persist(); render();
+  toast("Submitted. Time: " + fmtDate(s.submittedAt) + " · " + files.length + " page(s) · Size ~" + kb(up.data) + " KB · ID: " + esc(s.id));
+};
+
+/* ---------------- LIVE MODE: Supabase + Google Drive bridge ----------------
+   Config bhara ho to ye chalta hai. Login code ko andar email ki surat
+   di jati hai (code@raza-academy.local) — student/teacher ko sirf code
+   aur password yaad rakhna hai, email nahi. */
+let SESSION = null;
+async function sbFetch(path, opts){
+  opts = opts || {};
+  const r = await fetch(CFG.SUPABASE_URL.replace(/\/$/,"") + path, {
+    method: opts.method || "GET",
+    headers: Object.assign({
+      "apikey": CFG.SUPABASE_ANON_KEY,
+      "Authorization": "Bearer " + (SESSION ? SESSION.access_token : CFG.SUPABASE_ANON_KEY),
+      "Content-Type": "application/json",
+      "Prefer": "resolution=merge-duplicates,return=representation"
+    }, opts.headers || {}),
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  const text = await r.text();
+  let data = null; try { data = text ? JSON.parse(text) : null; } catch(e){}
+  if (!r.ok) throw new Error((data && (data.message || data.error_description || data.hint)) || ("Server error " + r.status));
+  return data;
+}
+async function liveLogin(code, pass){
+  try {
+    toast("Logging in…");
+    const email = code.trim().toLowerCase() + "@raza-academy.local";
+    const tok = await sbFetch("/auth/v1/token?grant_type=password", {method:"POST", body:{email, password:pass}});
+    SESSION = tok; localStorage.setItem("raza-live-session", JSON.stringify(tok));
+    await loadLive();
+    const me = DB.users.find(u=>u.id===tok.user.id);
+    if (!me) throw new Error("Profile not found. Contact admin.");
+    if (me.status !== "active") throw new Error("Account is " + me.status + ". Contact academy.");
+    ME = me; VIEW = "home"; render(); toast("Welcome, " + esc(me.name) + "!");
+  } catch(e){ toast("Login failed: " + esc(e.message)); }
+}
+async function loadLive(){
+  const [profiles, classes, subjects, tsubs, tests, subs, settings, auditRows, tquestions, qmarks, announcements] = await Promise.all([
+    sbFetch("/rest/v1/profiles?select=*"), sbFetch("/rest/v1/classes?select=*"),
+    sbFetch("/rest/v1/subjects?select=*"), sbFetch("/rest/v1/teacher_subjects?select=*"),
+    sbFetch("/rest/v1/tests?select=*&order=created_at.desc"), sbFetch("/rest/v1/submissions?select=*"),
+    sbFetch("/rest/v1/settings?select=*"), sbFetch("/rest/v1/audit_log?select=*&order=at.desc&limit=200"),
+    sbFetch("/rest/v1/test_questions?select=*&order=sort_order"), sbFetch("/rest/v1/submission_question_marks?select=*"),
+    sbFetch("/rest/v1/announcements?select=*&order=at.desc&limit=50")
+  ]);
+  DB = {
+    demo:false,
+    settings:{deleteDays: (settings[0] && settings[0].delete_days) || 7,
+      latePolicy:(settings[0]&&settings[0].late_policy)||"grace",
+      graceHours:(settings[0]&&settings[0].grace_hours)??12,
+      checkDays:(settings[0]&&settings[0].check_days)||2},
+    announcements: announcements.map(a=>({id:a.id,title:a.title,body:a.body,audience:a.audience,at:+new Date(a.at),by:a.by_code||""})),
+    classes: classes.map(c=>({id:c.id, name:c.name})),
+    subjects: subjects.map(s=>({id:s.id, name:s.name})),
+    users: profiles.map(p=>({id:p.id, role:p.role, name:p.display_name, code:p.code, password:"", status:p.status,
+      classId:p.class_id||"", subjects: tsubs.filter(x=>x.teacher_id===p.id).map(x=>x.subject)})),
+    tests: tests.map(t=>({id:t.id, title:t.title, classId:t.class_id, subject:t.subject, teacherId:t.teacher_id,
+      date:+new Date(t.test_date||t.created_at), deadline:+new Date(t.deadline), total:t.total_marks, instructions:t.instructions||"",
+      questions: tquestions.filter(q=>q.test_id===t.id).map(q=>({id:q.id,label:q.label,topic:q.topic,total:q.total_marks})),
+      paperName:t.paper_name||"", paperData:"", paperDriveId:t.paper_drive_id||"", createdAt:+new Date(t.created_at)})),
+    subs: subs.map(s=>({id:s.id, testId:s.test_id, studentId:s.student_id, status:s.status,
+      submittedAt:s.submitted_at?+new Date(s.submitted_at):null, late:!!s.late,
+      fileName:s.file_name||"", fileData:"", fileDriveId:s.file_drive_id||"",
+      obtained:s.obtained_marks, remarks:s.remarks||"", checkedAt:s.checked_at?+new Date(s.checked_at):null,
+      checkedBy:s.checked_by||"", marking:"", markingDriveId:s.marking_drive_id||"",
+      checkedFileName:s.checked_file_name||"", checkedFileData:"", checkedDriveId:s.checked_drive_id||"",
+      qmarks: Object.fromEntries(qmarks.filter(m=>m.submission_id===s.id).map(m=>[m.question_id,m.obtained_marks])),
+      pages:s.page_count||0, fileHash:s.file_hash||"", quality:s.quality_warning||"",
+      recheck: s.recheck_status?{status:s.recheck_status,reason:s.recheck_reason||"",
+        requestedAt:s.recheck_requested_at?+new Date(s.recheck_requested_at):null,
+        decidedAt:s.recheck_decided_at?+new Date(s.recheck_decided_at):null}:null,
+      recheckApproved: s.recheck_status==="approved" && s.status==="submitted",
+      deleteAt:s.delete_at?+new Date(s.delete_at):null, filesDeleted:!!s.files_deleted})),
+    audit: auditRows.map(a=>({id:a.id, at:+new Date(a.at), actor:a.actor_code, action:a.action}))
+  };
+  await hydrateDriveFiles();
+}
+async function driveCall(payload){
+  if (!CFG.DRIVE_BRIDGE_URL) throw new Error("Drive bridge URL missing in config.js.");
+  const r = await fetch(CFG.DRIVE_BRIDGE_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body: JSON.stringify(Object.assign({jwt: SESSION ? SESSION.access_token : ""}, payload))});
+  const data = await r.json();
+  if (!data.ok) throw new Error(data.error || "Drive bridge error");
+  return data;
+}
+async function driveUpload(name, dataUrl, kind, refId){
+  const comma = dataUrl.indexOf(",");
+  const mime = (dataUrl.slice(5, comma).split(";")[0]) || "application/octet-stream";
+  const out = await driveCall({action:"upload", name, mime, base64:dataUrl.slice(comma+1), kind, refId});
+  return out.fileId;
+}
+async function driveGet(fileId){
+  const out = await driveCall({action:"get", fileId});
+  return "data:" + out.mime + ";base64," + out.base64;
+}
+async function driveDelete(s){
+  const ids = [s.fileDriveId, s.markingDriveId, s.checkedDriveId].filter(Boolean);
+  if (ids.length) await driveCall({action:"delete", fileIds:ids});
+}
+async function hydrateDriveFiles(){
+  if (!CFG.DRIVE_BRIDGE_URL) return;
+  for (const t of DB.tests) if (t.paperDriveId && !t.paperData) { try { t.paperData = await driveGet(t.paperDriveId); } catch(e){} }
+  for (const s of DB.subs) {
+    if (s.filesDeleted) continue;
+    if (s.fileDriveId && !s.fileData) { try { s.fileData = await driveGet(s.fileDriveId); } catch(e){} }
+    if (s.markingDriveId && !s.marking) { try { s.marking = await driveGet(s.markingDriveId); } catch(e){} }
+    if (s.checkedDriveId && !s.checkedFileData) { try { s.checkedFileData = await driveGet(s.checkedDriveId); } catch(e){} }
+  }
+}
+async function syncLive(){
+  // Files pehle Drive par, phir database mein sirf un ki ID
+  if (CFG.DRIVE_BRIDGE_URL){
+    for (const t of DB.tests) if (t.paperData && !t.paperDriveId) t.paperDriveId = await driveUpload(t.paperName||"question-paper", t.paperData, "question", t.id);
+    for (const s of DB.subs){
+      if (s.fileData && !s.fileDriveId) s.fileDriveId = await driveUpload(s.fileName||"solved-paper", s.fileData, "solved", s.id);
+      if (s.marking && !s.markingDriveId) s.markingDriveId = await driveUpload("marking.png", s.marking, "marking", s.id);
+      if (s.checkedFileData && !s.checkedDriveId) s.checkedDriveId = await driveUpload(s.checkedFileName||"checked-paper", s.checkedFileData, "checked", s.id);
+    }
+  }
+  const up = (table, rows) => rows.length ? sbFetch("/rest/v1/" + table, {method:"POST", body:rows}) : Promise.resolve();
+  const isAdmin = ME && ME.role==="admin", isTeacher = ME && ME.role==="teacher";
+  const subRow = s=>({id:s.id, test_id:s.testId, student_id:s.studentId, status:s.status,
+    submitted_at:s.submittedAt?new Date(s.submittedAt).toISOString():null, late:!!s.late,
+    file_name:s.fileName, file_drive_id:s.fileDriveId||null, obtained_marks:s.obtained, remarks:s.remarks,
+    checked_at:s.checkedAt?new Date(s.checkedAt).toISOString():null, checked_by:s.checkedBy||null,
+    marking_drive_id:s.markingDriveId||null, checked_file_name:s.checkedFileName, checked_drive_id:s.checkedDriveId||null,
+    page_count:s.pages||0, file_hash:s.fileHash||null, quality_warning:s.quality||"",
+    recheck_status:s.recheck?s.recheck.status:null, recheck_reason:s.recheck?s.recheck.reason:"",
+    recheck_requested_at:s.recheck&&s.recheck.requestedAt?new Date(s.recheck.requestedAt).toISOString():null,
+    recheck_decided_at:s.recheck&&s.recheck.decidedAt?new Date(s.recheck.decidedAt).toISOString():null,
+    delete_at:s.deleteAt?new Date(s.deleteAt).toISOString():null, files_deleted:!!s.filesDeleted});
+  if (isAdmin){
+    await up("classes", DB.classes.map(c=>({id:c.id, name:c.name})));
+    await up("subjects", DB.subjects.map(s=>({id:s.id, name:s.name})));
+    await up("profiles", DB.users.map(u=>({id:u.id, role:u.role, display_name:u.name, code:u.code, class_id:u.classId||null, status:u.status})));
+    await up("teacher_subjects", DB.users.filter(u=>u.role==="teacher").flatMap(u=>u.subjects.map(subject=>({teacher_id:u.id, subject}))));
+    await up("tests", DB.tests.map(t=>({id:t.id, title:t.title, class_id:t.classId, subject:t.subject, teacher_id:t.teacherId,
+      test_date:new Date(t.date).toISOString(), deadline:new Date(t.deadline).toISOString(), total_marks:t.total,
+      instructions:t.instructions, paper_name:t.paperName, paper_drive_id:t.paperDriveId||null})));
+    await up("test_questions", DB.tests.flatMap(t=>(t.questions||[]).map((q,i)=>({
+      id: /^[0-9a-f-]{36}$/i.test(q.id) ? q.id : undefined, test_id:t.id, label:q.label, topic:q.topic,
+      total_marks:q.total, sort_order:i}))));
+    await up("announcements", (DB.announcements||[]).map(a=>({
+      id: /^[0-9a-f-]{36}$/i.test(a.id) ? a.id : undefined,
+      title:a.title, body:a.body, audience:a.audience, by_code:a.by||""})));
+    await up("settings", [{id:1, delete_days:DB.settings.deleteDays,
+      late_policy:DB.settings.latePolicy||"grace", grace_hours:DB.settings.graceHours??12,
+      check_days:DB.settings.checkDays||2}]);
+    await up("submissions", DB.subs.map(subRow));
+  } else if (isTeacher){
+    await up("submissions", DB.subs.filter(x=>{const t=testById(x.testId);return t&&t.teacherId===ME.id;}).map(subRow));
+  } else if (ME) {
+    await up("submissions", DB.subs.filter(x=>x.studentId===ME.id && x.status==="submitted" && !x.recheckApproved).map(subRow));
+  }
+  await up("submission_question_marks", DB.subs
+    .filter(x=>isAdmin || x.checkedBy===ME.id)
+    .flatMap(s=>Object.entries(s.qmarks||{})
+      .filter(([qid])=>/^[0-9a-f-]{36}$/i.test(qid))
+      .map(([qid,v])=>({submission_id:s.id, question_id:qid, obtained_marks:v}))));
+  const fresh = DB.audit.filter(a=>!a._synced);
+  if (fresh.length){ await up("audit_log", fresh.map(a=>({actor_code:a.actor, action:a.action}))); fresh.forEach(a=>a._synced=true); }
+}
+
+/* ---------------- Boot ---------------- */
+(async function boot(){
+  try{ if (localStorage.getItem("raza-portal-theme")==="dark") document.body.classList.add("dark"); }catch(e){}
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
+  if (LIVE){
+    DB = {settings:{deleteDays:7,latePolicy:"grace",graceHours:12,checkDays:2}, classes:[], subjects:[], users:[], tests:[], subs:[], audit:[], announcements:[]};
+    try {
+      const saved = JSON.parse(localStorage.getItem("raza-live-session") || "null");
+      if (saved && saved.access_token){ SESSION = saved; await loadLive();
+        const me = DB.users.find(u=>u.id===saved.user.id);
+        if (me && me.status==="active") ME = me;
+      }
+    } catch(e){ SESSION = null; }
+  } else {
+    loadDemo();
+  }
+  render();
+})();
+</script>
+</body>
+</html>
