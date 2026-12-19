@@ -1763,11 +1763,21 @@ async function loadLive(){
 }
 async function driveCall(payload){
   if (!CFG.DRIVE_BRIDGE_URL) throw new Error("Drive bridge URL missing in config.js.");
-  const r = await fetch(CFG.DRIVE_BRIDGE_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body: JSON.stringify(Object.assign({jwt: SESSION ? SESSION.access_token : ""}, payload))});
-  const data = await r.json();
-  if (!data.ok) throw new Error(data.error || "Drive bridge error");
-  return data;
+  let lastErr = null;
+  for (let attempt=0; attempt<3; attempt++){
+    try{
+      const r = await fetch(CFG.DRIVE_BRIDGE_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"},
+        body: JSON.stringify(Object.assign({jwt: SESSION ? SESSION.access_token : ""}, payload))});
+      const data = await r.json();
+      if (!data.ok) throw new Error(data.error || "Drive bridge error");
+      return data;
+    }catch(e){
+      lastErr = e;
+      if (!/Failed to fetch|NetworkError|Load failed/i.test(e.message||"")) throw e;
+      await new Promise(res=>setTimeout(res, 1200*(attempt+1)));
+    }
+  }
+  throw new Error("Internet se rabta nahi ho saka — dobara try karein. ("+(lastErr?lastErr.message:"")+")");
 }
 async function driveUpload(name, dataUrl, kind, refId){
   const comma = dataUrl.indexOf(",");
