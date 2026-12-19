@@ -1,5 +1,5 @@
 // Service worker: app shell cache (login/data hamesha internet se aata hai).
-const CACHE = "raza-test-portal-v21-advanced";
+const CACHE = "raza-test-portal-v22-advanced";
 const SHELL = ["./", "./index.html", "./config.js", "./logo.jpg", "./manifest.webmanifest"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
