@@ -186,7 +186,7 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&a
 const uid = (p) => LIVE && crypto.randomUUID ? crypto.randomUUID() : p + "-" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
 const fmtDate = (t) => t ? new Date(t).toLocaleString("en-GB", {day:"2-digit", month:"short", hour:"numeric", minute:"2-digit"}) : "—";
 const DAY = 86400000;
-function toast(msg){ const t = $("#toast"); t.innerHTML = msg; t.style.display = "block"; t.scrollIntoView({behavior:"smooth", block:"center"}); clearTimeout(t._h); t._h = setTimeout(()=>t.style.display="none", 6500); }
+function toast(msg, long){ const t = $("#toast"); t.innerHTML = msg; t.style.display = "block"; t.scrollIntoView({behavior:"smooth", block:"center"}); clearTimeout(t._h); t._h = setTimeout(()=>t.style.display="none", long?16000:6500); }
 
 /* ---------------- Demo seed data (SAMPLE — asal data nahi) ---------------- */
 function seedData(){
@@ -289,7 +289,8 @@ function saveDemo(){
   catch(e){ toast("Browser storage full — large demo files not saved."); }
 }
 function audit(action){ DB.audit.unshift({id:uid("a"), at:Date.now(), actor: ME ? ME.code : "system", action}); DB.audit = DB.audit.slice(0,300); }
-function persist(){ if (LIVE) { syncLive().catch(err=>toast("Live save error: " + esc(err.message))); } else saveDemo(); }
+function persist(){ if (LIVE) { syncLive().then(()=>{ if (window._driveWarn){ toast(window._driveWarn, true); window._driveWarn = ""; } })
+  .catch(err=>toast("Live save error: " + esc(err.message), true)); } else saveDemo(); }
 
 /* Auto-delete sweep: checked paper ki muddat guzar jaye to sirf files delete,
    stats/marks/progress hamesha rehte hain. Unchecked kabhi delete nahi hota. */
@@ -1219,7 +1220,7 @@ window.clearMarking = ()=>{ const c=$("#markCanvas"); if(c) c.getContext("2d").c
 window.saveDraft = ()=>{
   const s = DB.subs.find(x=>x.id===MARK.subId); if(!s) return;
   const c = $("#markCanvas");
-  if (c && c.style.display !== "none"){ s.marking = c.toDataURL("image/png"); s.markingDriveId = ""; }
+  if (c && c.style.display !== "none"){ s.marking = c.toDataURL("image/png"); s._markingDirty = true; }
   const qm = {};
   document.querySelectorAll(".qmark").forEach(inp=>{ if(inp.value!=="") qm[inp.dataset.qid]=Math.min(Number(inp.value)||0,Number(inp.dataset.max)); });
   if (Object.keys(qm).length) s.qmarks = Object.assign({}, s.qmarks||{}, qm);
@@ -1248,9 +1249,9 @@ window.submitChecked = async ()=>{
   if (obtained === null || isNaN(obtained)) return toast("Enter obtained marks first.");
   if (obtained < 0 || obtained > t.total) return toast("Marks must be 0–" + t.total + ".");
   const f = $("#mkCheckedFile").files[0];
-  if (f){ const up = await processUpload(f); s.checkedFileName = up.name; s.checkedFileData = up.data; s.checkedDriveId = ""; }
+  if (f){ const up = await processUpload(f); s.checkedFileName = up.name; s.checkedFileData = up.data; s._checkedDirty = true; }
   const c = $("#markCanvas");
-  if (c && c.style.display !== "none"){ s.marking = c.toDataURL("image/png"); s.markingDriveId = ""; }
+  if (c && c.style.display !== "none"){ s.marking = c.toDataURL("image/png"); s._markingDirty = true; }
   s.obtained = obtained; s.qmarks = qmarks; s.recheckApproved=false; s.remarks = $("#mkRemarks").value.trim();
   s.status = "checked"; s.checkedAt = Date.now(); s.checkedBy = ME.id;
   s.deleteAt = Date.now() + DB.settings.deleteDays*DAY; s.filesDeleted = false;
@@ -1477,17 +1478,28 @@ async function hydrateDriveFiles(){
   }
 }
 async function syncLive(){
-  // Files pehle Drive par, phir database mein sirf un ki ID
+  // Files pehle Drive par, phir database mein sirf un ki ID.
+  // Ek file fail ho to baqi save rukta nahi — warning alag se aati hai.
+  window._driveWarn = "";
+  const driveFails = [];
+  const tryUp = async (label, fn)=>{ try { await fn(); } catch(e){ driveFails.push(label + ": " + e.message); } };
   if (CFG.DRIVE_BRIDGE_URL){
-    for (const t of DB.tests) if (t.paperData && !t.paperDriveId) t.paperDriveId = await driveUpload(t.paperName||"question-paper", t.paperData, "question", t.id);
+    for (const t of DB.tests) if (t.paperData && !t.paperDriveId)
+      await tryUp("question paper", async ()=>{ t.paperDriveId = await driveUpload(t.paperName||"question-paper", t.paperData, "question", t.id); });
     for (const s of DB.subs){
-      if (s.fileData && !s.fileDriveId) s.fileDriveId = await driveUpload(s.fileName||"solved-paper", s.fileData, "solved", s.id);
-      if (s.marking && !s.markingDriveId) s.markingDriveId = await driveUpload("marking.png", s.marking, "marking", s.id);
-      if (s.checkedFileData && !s.checkedDriveId) s.checkedDriveId = await driveUpload(s.checkedFileName||"checked-paper", s.checkedFileData, "checked", s.id);
+      if (s.fileData && !s.fileDriveId)
+        await tryUp("solved paper", async ()=>{ s.fileDriveId = await driveUpload(s.fileName||"solved-paper", s.fileData, "solved", s.id); });
+      if (s.marking && (!s.markingDriveId || s._markingDirty))
+        await tryUp("marking", async ()=>{ s.markingDriveId = await driveUpload("marking.png", s.marking, "marking", s.id); s._markingDirty = false; });
+      if (s.checkedFileData && (!s.checkedDriveId || s._checkedDirty))
+        await tryUp("checked paper", async ()=>{ s.checkedDriveId = await driveUpload(s.checkedFileName||"checked-paper", s.checkedFileData, "checked", s.id); s._checkedDirty = false; });
     }
   }
   const up = async (table, rows) => {
     if (!rows.length) return;
+    try { await upInner(table, rows); } catch(e){ throw new Error(table + " — " + e.message); }
+  };
+  const upInner = async (table, rows) => {
     // Upsert (POST merge) teacher ke liye RLS par rukta hai kyunke teacher ko
     // submissions INSERT ki ijazat nahi. Is liye pehle PATCH (update) karein,
     // row na mile to POST (insert) karein.
@@ -1540,6 +1552,7 @@ async function syncLive(){
       .map(([qid,v])=>({submission_id:s.id, question_id:qid, obtained_marks:v}))));
   const fresh = DB.audit.filter(a=>!a._synced);
   if (fresh.length){ await up("audit_log", fresh.map(a=>({actor_code:a.actor, action:a.action}))); fresh.forEach(a=>a._synced=true); }
+  if (driveFails.length) window._driveWarn = "Marks save ho gaye hain, lekin paper file Drive par upload nahi hui (" + driveFails.join("; ") + "). Save Draft dobara dabayein.";
 }
 
 /* ---------------- Boot ---------------- */
