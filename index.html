@@ -96,7 +96,20 @@ body.dark .progress{background:#24365a}
 .cdot.on{box-shadow:0 0 0 2.5px var(--gold)}
 .curdot{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:1.5px solid #fff;box-shadow:0 0 0 1px var(--line)}
 #pdfPages img.page{width:100%;display:block;border-radius:0}
-#pdfPages img.page + img.page{border-top:6px solid #e8dcc0}
+#pdfPages img.page + img.page{box-shadow:inset 0 6px 0 #e8dcc0}
+.markoverlay{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.chatbox{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card,#fff)}
+.chatmsgs{max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:6px;padding:4px 2px}
+.msg{max-width:82%;padding:7px 10px;border-radius:11px;font-size:13.5px;line-height:1.45}
+.msg.me{align-self:flex-end;background:var(--navy);color:#fff}
+.msg.them{align-self:flex-start;background:var(--soft,#eef2f8);color:var(--text,#16233c)}
+.msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+.msg .who{font-size:11px;font-weight:800;opacity:.75;display:block}
+.chatrow{display:flex;gap:6px;margin-top:8px}
+.chatrow input{flex:1}
+#callBanner{display:none;position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:1200;background:var(--navy);color:#fff;padding:12px 16px;border-radius:13px;box-shadow:0 10px 30px rgba(7,30,64,.45);align-items:center;gap:10px}
+#callBanner.on{display:flex}
+.cpages img.page{width:100%;display:block;border-radius:0}
 body.paper-max .paper-scroll{position:fixed;inset:0;z-index:998;max-height:none;height:100vh;border:0;border-radius:0;background:#fff}
 body.paper-max .paper-scroll iframe{height:100vh}
 body.paper-max .maxbar{display:flex;position:fixed;top:10px;right:10px;z-index:999;gap:6px;align-items:center;background:rgba(255,255,255,.96);padding:6px;border-radius:11px;box-shadow:0 6px 22px rgba(7,30,64,.35);border:1px solid var(--line)}
@@ -166,6 +179,7 @@ body.dark .announce{background:#1d2c49}
 </header>
 <main class="wrap">
   <div id="toast" role="status"></div>
+<div id="callBanner"></div><audio id="remoteAudio" autoplay></audio>
   <div id="app"></div>
 </main>
 <footer>RAZA ACADEMY — Online Test Portal<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
@@ -514,14 +528,38 @@ window.printTeacherReport=()=>{
 
 window.downloadQuestion = (tid)=>{ const t=testById(tid); if(t) downloadData(t.paperName||"question-paper", t.paperData); };
 window.downloadSolved = (sid)=>{ const x=DB.subs.find(v=>v.id===sid); if(x) downloadData(x.fileName||"solved-paper", x.fileData); };
-window.downloadChecked = (sid)=>{ const x=DB.subs.find(v=>v.id===sid); if(x) downloadData(x.checkedFileName||"checked-paper", x.checkedFileData); };
+window.downloadChecked = async (sid)=>{
+  const s = DB.subs.find(v=>v.id===sid); if(!s) return;
+  if (s.checkedFileData) return downloadData(s.checkedFileName||"checked-paper", s.checkedFileData);
+  try{
+    toast("Checked paper tayyar ho raha hai…");
+    const holder = document.createElement("div");
+    let W = 1200, totalH = 0; const parts = [];
+    if (/^data:application\/pdf/.test(s.fileData||"")){
+      const r = await renderPdfInto(holder, s.fileData); W = r.W; totalH = r.totalH; parts.push(...r.canvases);
+    } else if (/^data:image\//.test(s.fileData||"")){
+      const im = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=s.fileData; });
+      const pc = document.createElement("canvas"); pc.width = im.naturalWidth; pc.height = im.naturalHeight;
+      pc.getContext("2d").drawImage(im,0,0); W = pc.width; totalH = pc.height; parts.push(pc);
+    }
+    if (!parts.length || !totalH) throw new Error("Paper file abhi load nahi hui. Thodi der baad dobara try karein.");
+    const out = document.createElement("canvas"); out.width = W; out.height = totalH;
+    const ctx = out.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,W,totalH);
+    let y = 0; for (const pc of parts){ ctx.drawImage(pc, 0, y); y += pc.height; }
+    if (s.marking){
+      const mk = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=s.marking; });
+      ctx.drawImage(mk, 0, 0, W, totalH);
+    }
+    downloadData("checked-paper.png", out.toDataURL("image/png"));
+  }catch(e){ toast("Download nahi ho saka: " + esc(e.message), true); }
+};
 function downloadData(name, dataUrl){
   if (!dataUrl){ toast("File not available."); return; }
   const a = document.createElement("a"); a.href = dataUrl; a.download = name || "paper"; a.click();
 }
 function filePreviewHTML(name, data, marking){
   if (!data) return `<p class="small">No file.</p>`;
-  if (/^data:image\//.test(data)) return `<div class="paper"><img class="page" src="${data}" alt="paper">${marking?`<img class="page" src="${marking}" alt="marking" style="position:absolute;inset:0;height:100%;object-fit:contain">`:""}</div>`;
+  if (/^data:image\//.test(data)) return `<div class="paper" style="padding:0"><img class="page" src="${data}" alt="paper">${marking?`<img class="markoverlay" src="${marking}" alt="marking">`:""}</div>`;
   if (/^data:application\/pdf/.test(data)) return `<iframe src="${data}" style="width:100%;height:82vh;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>${marking?`<p class="small">Teacher ki on-screen marking:</p><div class="paper"><img class="page" src="${marking}" alt="marking"></div>`:""}`;
   return `<p class="small">File: ${esc(name||"paper")} — download to view.</p>`;
 }
@@ -671,7 +709,7 @@ window.doLogin = async ()=>{
 
 /* ---------------- ADMIN ---------------- */
 function renderAdmin(){
-  const nav = navHTML([["home","Dashboard"],["tests","Tests"],["people","People"],["analytics","Analytics"],["settings","Settings"]]);
+  const nav = navHTML([["home","Dashboard"],["tests","Tests"],["people","People"],["chats","Chats"],["analytics","Analytics"],["settings","Settings"]]);
   let body = "";
   if (VIEW === "home"){
     const submitted = DB.subs.filter(s=>s.status==="submitted").length;
@@ -739,6 +777,17 @@ function renderAdmin(){
         <div id="subs-${t.id}"></div></div>`).join("") || `<p class="small">No tests yet.</p>`}
       </div>
     </div>`;
+  }
+  else if (VIEW === "chats"){
+    const threads = DB.subs.map(s=>({s, msgs:chatMsgs(s.id)})).filter(x=>x.msgs.length)
+      .sort((a,b)=>b.msgs[b.msgs.length-1].at - a.msgs[a.msgs.length-1].at);
+    body = `<h2>Teacher — Student Chats (Admin Monitoring)</h2>
+    <p class="small">Har chat aur voice note yahan nazar aata hai. Aap kisi bhi chat mein message bhi kar sakte hain.</p>
+    ${threads.map(({s,msgs})=>{ const tt=testById(s.testId), st=userById(s.studentId), tc=userById(tt?tt.teacherId:""); const last=msgs[msgs.length-1];
+      return `<div class="card" style="margin-bottom:10px"><b>${esc(st?st.code:"—")}</b> / ${esc(tc?tc.code:"—")} — ${esc(tt?tt.title:"")} <span class="badge ok">${msgs.length} message(s)</span>
+      <p class="small">Last: ${last.kind==="voice"?"Voice note":last.kind==="call"?"Voice call "+esc(last.body):esc(last.body.slice(0,90))} · ${fmtDate(last.at)}</p>
+      <button class="btn light" onclick="toggleChat('${s.id}')">Open Chat</button>
+      <div id="chatwrap-${s.id}" class="hidden" style="margin-top:10px">${chatHTML(s.id)}</div></div>`;}).join("") || `<p class="small">Abhi koi chat nahi.</p>`}`;
   }
   else if (VIEW === "people"){
     const row = u => `<tr><td><b>${esc(u.code)}</b></td><td>${esc(u.name)}</td>
@@ -905,9 +954,9 @@ window.viewTestSubs = (tid)=>{
   const t = testById(tid), el = $("#subs-"+tid);
   el.innerHTML = `<div class="tablewrap"><table><tr><th>Student Code</th><th>Status</th><th>Submit Time</th><th>Marks</th><th>Action</th></tr>
   ${studentsOfClass(t.classId).map(st=>{ const s = subFor(tid, st.id), stt = submissionState(t, st);
-    return `<tr><td>${esc(st.code)}</td><td><span class="badge ${stt.cls}">${stt.label}</span></td><td>${s?fmtDate(s.submittedAt):"—"}</td>
+    return `<tr><td>${esc(st.code)}</td><td><span class="badge ${stt.cls}">${stt.label}</span>${s&&s.submittedByAdmin?' <span class="badge wait">Uploaded by Admin</span>':""}</td><td>${s?fmtDate(s.submittedAt):"—"}</td>
     <td>${s&&s.status==="checked" ? s.obtained+"/"+t.total : "—"}</td>
-    <td>${s ? `<button class="btn light" onclick="adminReopen('${s.id}')">Reopen</button>` : ""}</td></tr>`;}).join("")}
+    <td>${s ? `<button class="btn light" onclick="adminReopen('${s.id}')">Reopen</button>` : `<input type="file" id="admup-${tid}-${st.id}" accept="application/pdf,image/*" multiple style="width:165px"> <button class="btn green" onclick="adminUploadFor('${tid}','${st.id}')">Upload for Student</button>`}</td></tr>`;}).join("")}
   </table></div>`;
 };
 window.adminReopen = async (sid)=>{ const s = DB.subs.find(x=>x.id===sid); if(!s) return;
@@ -1060,7 +1109,7 @@ function markingHTML(){
   <button class="btn light" onclick="closeMarking()">← Back</button>
   <h2>Marking — ${esc(t.title)} (${esc(t.subject)})</h2>
   ${s.status==="checked" ? `<p class="small"><b>Recheck:</b> pehle checked ${s.obtained}/${t.total} · ${fmtDate(s.checkedAt)}. Marks badal kar dobara Submit karein — student ki progress update ho jayegi.</p>` : ""}
-  <p class="small"><b>Student Code:</b> ${esc(st?st.code:"—")} · <b>Class:</b> ${esc(className(t.classId))} · <b>Submit:</b> ${fmtDate(s.submittedAt)} · <b>Total Marks:</b> ${t.total}</p>
+  <p class="small"><b>Student Code:</b> ${esc(st?st.code:"—")} · <b>Class:</b> ${esc(className(t.classId))} · <b>Submit:</b> ${fmtDate(s.submittedAt)} · <b>Total Marks:</b> ${t.total}${s.submittedByAdmin?' · <span class="badge wait">Uploaded by Admin</span>':""}</p>
   <div class="markwrap">
     <div>
       <div class="tools">
@@ -1113,6 +1162,7 @@ function markingHTML(){
       <div style="margin-top:14px"><button class="btn green" style="width:100%;padding:13px" onclick="submitChecked()">Submit Checked Paper</button></div>
       <p class="small">Marks required. Progress updates automatically. Files delete after ${DB.settings.deleteDays} days; stats stay.</p>
       <button class="btn light" onclick="reportPaper('${s.id}')">Report to Admin (unreadable / wrong upload)</button>
+      <details style="margin-top:12px"><summary><b>Student Chat + Voice</b></summary>${chatHTML(s.id)}</details>
     </div>
   </div>`;
 }
@@ -1190,8 +1240,8 @@ function initMarkCanvas(){
     return;
   }
   const fit = ()=>{ if(img && img.naturalWidth){ const sc = Math.min(1, 1400/Math.max(img.naturalWidth, img.naturalHeight));
-    c.width = Math.round(img.naturalWidth*sc); c.height = Math.round(img.naturalHeight*sc); drawExistingMarking(c); } };
-  if (img && img.complete) fit(); else if (img) img.onload = fit;
+    c.width = Math.round(img.naturalWidth*sc); c.height = Math.round(img.naturalHeight*sc); drawExistingMarking(c); } c.style.pointerEvents = ""; };
+  if (img && img.complete) fit(); else if (img){ c.style.pointerEvents = "none"; img.onload = fit; }
   setupMarkDrawing(c);
 }
 function drawExistingMarking(c){
@@ -1260,6 +1310,172 @@ window.submitChecked = async ()=>{
   toast("Checked paper sent. Progress updated.");
 };
 
+
+/* ---------------- CHAT + VOICE (teacher <-> student, admin ko bhi nazar) ---------------- */
+let REC = null, CALL = null, PENDING_OFFER = null;
+const HANDLED_SIGNALS = new Set();
+function chatMsgs(subId){ return (DB.messages||[]).filter(m=>m.subId===subId && m.kind!=="signal").sort((a,b)=>a.at-b.at); }
+function chatMsgsHTML(subId){
+  const list = chatMsgs(subId);
+  if (!list.length) return `<p class="small">Abhi koi message nahi.</p>`;
+  return list.map(m=>{
+    if (m.kind==="call") return `<div class="msg sys">Voice call — ${esc(m.body)} · ${fmtDate(m.at)}</div>`;
+    const mine = m.senderId===ME.id;
+    const who = mine ? "You" : esc((userById(m.senderId)||{}).code||"—");
+    if (m.kind==="voice") return `<div class="msg ${mine?"me":"them"}"><span class="who">${who} · ${fmtDate(m.at)}</span><button class="btn light" onclick="playVoice('${m.id}')">Play voice note</button> <span id="vstat-${m.id}"></span></div>`;
+    return `<div class="msg ${mine?"me":"them"}"><span class="who">${who} · ${fmtDate(m.at)}</span>${esc(m.body)}</div>`;
+  }).join("");
+}
+function chatHTML(subId){
+  const s = DB.subs.find(x=>x.id===subId); if (!s) return "";
+  const tt = testById(s.testId), st = userById(s.studentId), tc = userById(tt?tt.teacherId:"");
+  const other = ME.role==="teacher" ? (st?st.code:"Student") : ME.role==="student" ? ((tc?tc.code:"Teacher")+" (Teacher)") : ((st?st.code:"")+" / "+(tc?tc.code:""));
+  return `<div class="chatbox" id="chatbox-${subId}">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <b>Chat — ${esc(other)}</b>
+      ${ME.role!=="admin" ? `<button class="btn green" onclick="startCall('${subId}')">Voice Call</button>` : `<span class="badge wait">Admin view</span>`}
+    </div>
+    <p class="small">Ye chat admin ko bhi nazar aati hai. Phone number ya WhatsApp share na karein.</p>
+    <div class="chatmsgs" id="chatmsgs-${subId}">${chatMsgsHTML(subId)}</div>
+    <div class="chatrow">
+      <input id="chatin-${subId}" placeholder="Message likhein…" onkeydown="if(event.key==='Enter')sendChat('${subId}')">
+      <button class="btn light" id="vbtn-${subId}" onclick="toggleVoiceNote('${subId}')">Voice</button>
+      <button class="btn" onclick="sendChat('${subId}')">Send</button>
+    </div>
+  </div>`;
+}
+function refreshChat(subId){ const el=$("#chatmsgs-"+subId); if (el){ el.innerHTML=chatMsgsHTML(subId); el.scrollTop=el.scrollHeight; } }
+window.sendChat = (subId)=>{ const inp=$("#chatin-"+subId); const body=(inp?inp.value:"").trim(); if (!body) return;
+  DB.messages = DB.messages||[];
+  DB.messages.push({id:uid("m"), subId, senderId:ME.id, kind:"text", body, voiceDriveId:"", voiceData:"", at:Date.now(), _synced:false});
+  if (inp) inp.value=""; refreshChat(subId); persist(); };
+window.toggleVoiceNote = async (subId)=>{
+  const btn=$("#vbtn-"+subId);
+  if (REC){ REC.rec.stop(); return; }
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    const rec = new MediaRecorder(stream); const chunks=[];
+    rec.ondataavailable = e=>chunks.push(e.data);
+    rec.onstop = async ()=>{ stream.getTracks().forEach(tr=>tr.stop()); REC=null; if (btn) btn.textContent="Voice";
+      const blob = new Blob(chunks,{type:rec.mimeType||"audio/webm"});
+      const data = await new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(blob); });
+      DB.messages = DB.messages||[];
+      DB.messages.push({id:uid("m"), subId, senderId:ME.id, kind:"voice", body:"", voiceDriveId:"", voiceData:data, at:Date.now(), _synced:false});
+      refreshChat(subId); persist(); };
+    REC={rec}; rec.start(); if (btn) btn.textContent="Stop";
+    setTimeout(()=>{ if (REC && REC.rec===rec) rec.stop(); }, 120000);
+  }catch(e){ toast("Microphone ki ijazat nahi mili.", true); }
+};
+window.playVoice = async (mid)=>{ const m=(DB.messages||[]).find(x=>x.id===mid); if (!m) return;
+  const st=$("#vstat-"+mid);
+  try{ if (!m.voiceData && m.voiceDriveId){ if (st) st.textContent="load…"; m.voiceData = await driveGet(m.voiceDriveId); }
+    if (st) st.textContent=""; new Audio(m.voiceData).play(); }
+  catch(e){ toast("Voice note load nahi hua.", true); } };
+function sendSignal(subId, sig){ DB.messages = DB.messages||[];
+  DB.messages.push({id:uid("m"), subId, senderId:ME.id, kind:"signal", body:JSON.stringify(sig), voiceDriveId:"", voiceData:"", at:Date.now(), _synced:false});
+  persist(); }
+function showCallBanner(html){ const b=$("#callBanner"); b.innerHTML=html; b.classList.add("on"); }
+function hideCallBanner(){ const b=$("#callBanner"); b.classList.remove("on"); b.innerHTML=""; }
+function newPeer(subId, callId, to){
+  const pc = new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+  pc.ontrack = e=>{ const a=$("#remoteAudio"); a.srcObject=e.streams[0]; a.play().catch(()=>{}); };
+  pc.onicecandidate = e=>{ if (e.candidate) sendSignal(subId,{type:"ice",callId,to,candidate:e.candidate}); };
+  return pc;
+}
+window.startCall = async (subId)=>{
+  if (!LIVE) return toast("Voice call live mode mein chalti hai.");
+  if (CALL) return toast("Call pehle se chal rahi hai.");
+  if (ME.role==="admin") return toast("Admin chat par message kar sakta hai; call teacher-student ke darmiyan hai.");
+  const s = DB.subs.find(x=>x.id===subId), tt = testById(s.testId);
+  const to = ME.role==="teacher" ? s.studentId : (tt?tt.teacherId:"");
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    const callId = uid("call");
+    const pc = newPeer(subId, callId, to);
+    stream.getTracks().forEach(tr=>pc.addTrack(tr,stream));
+    CALL = {pc, subId, callId, startedAt:Date.now(), stream, caller:true, to};
+    const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+    sendSignal(subId,{type:"offer",callId,to,sdp:offer});
+    showCallBanner(`<span>Call milayi ja rahi hai…</span><button class="btn red" onclick="endCall(true)">End</button>`);
+  }catch(e){ toast("Call shuru nahi hui: "+esc(e.message), true); CALL=null; }
+};
+window.acceptCall = async ()=>{
+  const p = PENDING_OFFER; if (!p) return; PENDING_OFFER=null;
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    const pc = newPeer(p.subId, p.sig.callId, p.from);
+    stream.getTracks().forEach(tr=>pc.addTrack(tr,stream));
+    CALL = {pc, subId:p.subId, callId:p.sig.callId, startedAt:Date.now(), stream, caller:false, to:p.from};
+    await pc.setRemoteDescription(p.sig.sdp);
+    const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+    sendSignal(p.subId,{type:"answer",callId:p.sig.callId,to:p.from,sdp:ans});
+    showCallBanner(`<span>Call chal rahi hai</span><button class="btn red" onclick="endCall(true)">End</button>`);
+  }catch(e){ toast("Call connect nahi hui: "+esc(e.message), true); hideCallBanner(); }
+};
+window.rejectCall = ()=>{ if (PENDING_OFFER){ sendSignal(PENDING_OFFER.subId,{type:"end",callId:PENDING_OFFER.sig.callId,to:PENDING_OFFER.from}); PENDING_OFFER=null; } hideCallBanner(); };
+window.endCall = (notify)=>{
+  if (!CALL){ hideCallBanner(); return; }
+  const c = CALL; CALL=null;
+  try{ c.pc.close(); }catch(e){}
+  if (c.stream) c.stream.getTracks().forEach(tr=>tr.stop());
+  hideCallBanner();
+  if (notify) sendSignal(c.subId,{type:"end",callId:c.callId,to:c.to});
+  if (c.caller){
+    const sec = Math.max(1, Math.round((Date.now()-c.startedAt)/1000));
+    DB.messages.push({id:uid("m"), subId:c.subId, senderId:ME.id, kind:"call", body:Math.floor(sec/60)+"m "+(sec%60)+"s", voiceDriveId:"", voiceData:"", at:Date.now(), _synced:false});
+    refreshChat(c.subId); persist();
+  }
+  toast("Call khatam.");
+};
+async function handleSignals(){
+  if (!ME) return;
+  for (const m of (DB.messages||[]).filter(x=>x.kind==="signal" && !HANDLED_SIGNALS.has(x.id))){
+    HANDLED_SIGNALS.add(m.id);
+    let sig; try{ sig = JSON.parse(m.body); }catch(e){ continue; }
+    if (sig.to !== ME.id) continue;
+    if (sig.type==="offer" && !CALL && Date.now()-m.at < 90000){
+      PENDING_OFFER = {subId:m.subId, sig, from:m.senderId};
+      showCallBanner(`<span>${esc((userById(m.senderId)||{}).code||"")} ki voice call aa rahi hai</span><button class="btn green" onclick="acceptCall()">Accept</button><button class="btn red" onclick="rejectCall()">Reject</button>`);
+    } else if (sig.type==="answer" && CALL && sig.callId===CALL.callId){
+      try{ await CALL.pc.setRemoteDescription(sig.sdp); }catch(e){}
+      showCallBanner(`<span>Call chal rahi hai</span><button class="btn red" onclick="endCall(true)">End</button>`);
+    } else if (sig.type==="ice" && CALL && sig.callId===CALL.callId){
+      try{ await CALL.pc.addIceCandidate(sig.candidate); }catch(e){}
+    } else if (sig.type==="end" && CALL && sig.callId===CALL.callId){
+      endCall(false);
+    }
+  }
+}
+async function pollChat(){
+  if (!LIVE || !ME) return;
+  try{
+    const rows = await sbFetch("/rest/v1/messages?select=*&order=at.asc&limit=1500");
+    const known = new Set((DB.messages||[]).map(m=>m.id));
+    let changed=false;
+    for (const r of rows){ if (!known.has(r.id)){ DB.messages.push({id:r.id, subId:r.submission_id, senderId:r.sender_id, kind:r.kind||"text", body:r.body||"", voiceDriveId:r.voice_drive_id||"", voiceData:"", at:+new Date(r.at), _synced:true}); changed=true; } }
+    if (changed) document.querySelectorAll(".chatmsgs").forEach(el=>refreshChat(el.id.replace("chatmsgs-","")));
+    handleSignals();
+  }catch(e){}
+}
+setInterval(pollChat, 4000);
+window.toggleChat = (sid)=>{ const el=$("#chatwrap-"+sid); if (el){ el.classList.toggle("hidden"); refreshChat(sid); } };
+window.adminUploadFor = async (tid, studentId)=>{
+  const input = $("#admup-"+tid+"-"+studentId);
+  if (!input || !input.files.length) return toast("Pehle bache ki solved paper file chunein.");
+  const t = testById(tid), st = userById(studentId);
+  if (subFor(tid, studentId)) return toast("Is bache ka paper pehle se maujood hai. Reopen karke dobara upload karein.");
+  toast("Upload ho raha hai…");
+  const up = await processUploads(Array.from(input.files));
+  const s = {id:uid("sub"), testId:tid, studentId, status:"submitted", submittedAt:Date.now(), late:Date.now()>t.deadline,
+    submittedByAdmin:true, fileName:up.name, fileData:up.data, pages:input.files.length, fileHash:"", quality:"",
+    obtained:null, qmarks:{}, remarks:"", checkedAt:null, checkedBy:"",
+    marking:"", checkedFileName:"", checkedFileData:"", deleteAt:null, filesDeleted:false};
+  DB.subs.push(s);
+  audit("Admin ne " + (st?st.code:"") + " ki taraf se paper upload kiya: " + t.title);
+  persist(); viewTestSubs(tid);
+  toast("Paper upload ho gaya — teacher ko checking ke liye nazar aayega.");
+};
+
 /* ---------------- STUDENT ---------------- */
 function myTests(){ return DB.tests.filter(t=>t.classId===ME.classId).sort((a,b)=>b.createdAt-a.createdAt); }
 function renderStudent(){
@@ -1313,7 +1529,8 @@ function renderStudent(){
           <p class="small">Multiple pages allowed. Auto-compressed. Clear, bright photos only.${Date.now()>t.deadline?' <b>Late submission — marked late.</b>':""}</p>
           <button class="btn green" onclick="submitSolved('${t.id}')">Submit Solved Paper</button>` : ""}
         ${!s && !lateAllowed(t).ok ? `<p class="small"><b>Deadline passed.</b> Upload closed. Contact academy.</p>` : ""}
-        ${s && s.status==="submitted" ? `<p class="small">Submitted — ${fmtDate(s.submittedAt)}${s.late?" (late)":""}. Submission ID: ${esc(s.id)}. With teacher for checking.</p>` : ""}
+        ${s && s.status==="submitted" ? `<p class="small">Submitted — ${fmtDate(s.submittedAt)}${s.late?" (late)":""}${s.submittedByAdmin?" · Uploaded by Admin":""}. Submission ID: ${esc(s.id)}. With teacher for checking.</p>` : ""}
+        ${s ? `<button class="btn light" onclick="toggleChat('${s.id}')">Teacher Chat + Voice</button><div id="chatwrap-${s.id}" class="hidden" style="margin-top:10px">${chatHTML(s.id)}</div>` : ""}
         ${s && s.status==="checked" ? `
           <p><b>Marks: ${s.obtained} / ${t.total}</b> · Percentage: <b>${Math.round(s.obtained/t.total*100)}%</b></p>
           <p class="small"><b>Teacher remarks:</b> ${esc(s.remarks||"—")}</p>
@@ -1324,8 +1541,8 @@ function renderStudent(){
           <p>${deleteCountdown(s)}</p>
           ${!s.filesDeleted ? `
             <button class="btn gold" onclick="toggleChecked('${s.id}')">View Checked Paper</button>
-            ${s.checkedFileData ? `<button class="btn light" onclick="downloadChecked('${s.id}')">Checked Paper Download</button>` : ""}
-            <div id="checked-${s.id}" class="hidden" style="margin-top:12px">${filePreviewHTML(s.checkedFileName||s.fileName, s.checkedFileData||s.fileData, s.marking)}</div>` : ""}` : ""}
+            ${(s.checkedFileData || s.marking) ? `<button class="btn light" onclick="downloadChecked('${s.id}')">Checked Paper Download</button>` : ""}
+            <div id="checked-${s.id}" class="hidden" style="margin-top:12px">${checkedPaperHTML(s)}</div>` : ""}` : ""}
       </div>`;}).join("") || `<p class="small">No tests for your class yet.</p>`}`;
   }
   $("#app").innerHTML = nav + body;
@@ -1341,7 +1558,41 @@ window.requestRecheck=async (sid)=>{
   else persist();
   render(); toast("Recheck request sent to admin.");
 };
-window.toggleChecked = (sid)=>{ const el=$("#checked-"+sid); if(el) el.classList.toggle("hidden"); };
+function checkedPaperHTML(s){
+  if (s.checkedFileData) return filePreviewHTML(s.checkedFileName||s.fileName, s.checkedFileData, "");
+  if (/^data:application\/pdf/.test(s.fileData||"") && s.marking)
+    return `<div class="paper" style="padding:0"><div class="cpages" id="cpages-${s.id}"><p class="small" style="padding:14px">Checked paper load ho raha hai…</p></div><img class="markoverlay" src="${s.marking}" alt="teacher marking"></div>
+    <p class="small">Teacher ki marking paper ke oopar lagi hui hai.</p>`;
+  return filePreviewHTML(s.fileName, s.fileData, s.marking);
+}
+window.toggleChecked = (sid)=>{ const el=$("#checked-"+sid); if(!el) return;
+  el.classList.toggle("hidden");
+  const holder = $("#cpages-"+sid);
+  if (holder && !holder._done){ holder._done = true;
+    const s = DB.subs.find(x=>x.id===sid);
+    renderPdfInto(holder, s.fileData).catch(()=>{ holder.innerHTML = filePreviewHTML(s.fileName, s.fileData, s.marking); });
+  }
+};
+async function renderPdfInto(holder, dataUrl){
+  if (!window.pdfjsLib) throw new Error("pdf.js load nahi hua");
+  pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  const b64 = (dataUrl||"").split(",")[1] || "";
+  const bytes = Uint8Array.from(atob(b64), ch=>ch.charCodeAt(0));
+  const pdf = await pdfjsLib.getDocument({data:bytes}).promise;
+  holder.innerHTML = "";
+  const canvases = []; let totalH = 0; const W = 1200;
+  for (let i=1;i<=pdf.numPages;i++){
+    const page = await pdf.getPage(i);
+    const vp0 = page.getViewport({scale:1});
+    const vp = page.getViewport({scale: W / vp0.width});
+    const pc = document.createElement("canvas"); pc.width = Math.round(vp.width); pc.height = Math.round(vp.height);
+    await page.render({canvasContext: pc.getContext("2d"), viewport: vp}).promise;
+    canvases.push(pc); totalH += pc.height;
+    const im = document.createElement("img"); im.className = "page"; im.src = pc.toDataURL("image/jpeg", 0.85); im.alt = "page " + i;
+    holder.appendChild(im);
+  }
+  return {canvases, W, totalH};
+}
 window.submitSolved = async (tid)=>{
   const t = testById(tid), input = $("#up-"+tid);
   if (!input || !input.files.length) return toast("Select solved paper file(s) first.");
@@ -1405,13 +1656,14 @@ async function liveLogin(code, pass){
   } catch(e){ toast("Login failed: " + esc(e.message)); }
 }
 async function loadLive(){
-  const [profiles, classes, subjects, tsubs, tests, subs, settings, auditRows, tquestions, qmarks, announcements] = await Promise.all([
+  const [profiles, classes, subjects, tsubs, tests, subs, settings, auditRows, tquestions, qmarks, announcements, msgRows] = await Promise.all([
     sbFetch("/rest/v1/profiles?select=*"), sbFetch("/rest/v1/classes?select=*"),
     sbFetch("/rest/v1/subjects?select=*"), sbFetch("/rest/v1/teacher_subjects?select=*"),
     sbFetch("/rest/v1/tests?select=*&order=created_at.desc"), sbFetch("/rest/v1/submissions?select=*"),
     sbFetch("/rest/v1/settings?select=*"), sbFetch("/rest/v1/audit_log?select=*&order=at.desc&limit=200"),
     sbFetch("/rest/v1/test_questions?select=*&order=sort_order"), sbFetch("/rest/v1/submission_question_marks?select=*"),
-    sbFetch("/rest/v1/announcements?select=*&order=at.desc&limit=50")
+    sbFetch("/rest/v1/announcements?select=*&order=at.desc&limit=50"),
+    sbFetch("/rest/v1/messages?select=*&order=at.asc&limit=1500").catch(()=>[])
   ]);
   DB = {
     demo:false,
@@ -1440,8 +1692,11 @@ async function loadLive(){
         requestedAt:s.recheck_requested_at?+new Date(s.recheck_requested_at):null,
         decidedAt:s.recheck_decided_at?+new Date(s.recheck_decided_at):null}:null,
       recheckApproved: s.recheck_status==="approved" && s.status==="submitted",
+      submittedByAdmin:!!s.submitted_by_admin,
       deleteAt:s.delete_at?+new Date(s.delete_at):null, filesDeleted:!!s.files_deleted})),
-    audit: auditRows.map(a=>({id:a.id, at:+new Date(a.at), actor:a.actor_code, action:a.action}))
+    audit: auditRows.map(a=>({id:a.id, at:+new Date(a.at), actor:a.actor_code, action:a.action})),
+    messages: (msgRows||[]).map(m=>({id:m.id, subId:m.submission_id, senderId:m.sender_id, kind:m.kind||"text",
+      body:m.body||"", voiceDriveId:m.voice_drive_id||"", voiceData:"", at:+new Date(m.at), _synced:true}))
   };
   await hydrateDriveFiles();
 }
@@ -1491,6 +1746,8 @@ async function syncLive(){
         await tryUp("solved paper", async ()=>{ s.fileDriveId = await driveUpload(s.fileName||"solved-paper", s.fileData, "solved", s.id); });
       if (s.marking && (!s.markingDriveId || s._markingDirty))
         await tryUp("marking", async ()=>{ s.markingDriveId = await driveUpload("marking.png", s.marking, "marking", s.id); s._markingDirty = false; });
+      for (const m of (DB.messages||[]).filter(x=>x.subId===s.id && x.voiceData && !x.voiceDriveId))
+        await tryUp("voice note", async ()=>{ m.voiceDriveId = await driveUpload("voice-note.webm", m.voiceData, "voice", s.id); });
       if (s.checkedFileData && (!s.checkedDriveId || s._checkedDirty))
         await tryUp("checked paper", async ()=>{ s.checkedDriveId = await driveUpload(s.checkedFileName||"checked-paper", s.checkedFileData, "checked", s.id); s._checkedDirty = false; });
     }
@@ -1521,6 +1778,7 @@ async function syncLive(){
     recheck_status:s.recheck?s.recheck.status:null, recheck_reason:s.recheck?s.recheck.reason:"",
     recheck_requested_at:s.recheck&&s.recheck.requestedAt?new Date(s.recheck.requestedAt).toISOString():null,
     recheck_decided_at:s.recheck&&s.recheck.decidedAt?new Date(s.recheck.decidedAt).toISOString():null,
+    submitted_by_admin:!!s.submittedByAdmin,
     delete_at:s.deleteAt?new Date(s.deleteAt).toISOString():null, files_deleted:!!s.filesDeleted});
   if (isAdmin){
     await up("classes", DB.classes.map(c=>({id:c.id, name:c.name})));
@@ -1559,6 +1817,13 @@ async function syncLive(){
     catch(e){ throw new Error("audit_log — " + e.message); }
     fresh.forEach(a=>a._synced=true);
   }
+  const newMsgs = (DB.messages||[]).filter(m=>!m._synced);
+  if (newMsgs.length){
+    try { await sbFetch("/rest/v1/messages", {method:"POST", headers:{"Prefer":"return=minimal"},
+      body: newMsgs.map(m=>({id:m.id, submission_id:m.subId, sender_id:m.senderId, kind:m.kind, body:m.body||"", voice_drive_id:m.voiceDriveId||null}))}); }
+    catch(e){ throw new Error("messages — " + e.message); }
+    newMsgs.forEach(m=>m._synced=true);
+  }
   if (driveFails.length) window._driveWarn = "Marks save ho gaye hain, lekin paper file Drive par upload nahi hui (" + driveFails.join("; ") + "). Save Draft dobara dabayein.";
 }
 
@@ -1567,7 +1832,11 @@ async function syncLive(){
   try{ if (localStorage.getItem("raza-portal-theme")==="dark") document.body.classList.add("dark"); }catch(e){}
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
   if (LIVE){
-    DB = {settings:{deleteDays:7,latePolicy:"grace",graceHours:12,checkDays:2}, classes:[], subjects:[], users:[], tests:[], subs:[], audit:[], announcements:[]};
+    DB = {settings:{deleteDays:7,latePolicy:"grace",graceHours:12,checkDays:2}, classes:[], subjects:[], users:[], tests:[], subs:[], messages:[
+      {id:"m-1", subId:"sub-1", senderId:"u-t04", kind:"text", body:"Beta, Q2 mein steps miss hain, dobara practice karein.", voiceDriveId:"", voiceData:"", at:now-1*DAY, _synced:true},
+      {id:"m-2", subId:"sub-1", senderId:"u-s14", kind:"text", body:"Sir, samajh gaya. Kal dobara solve karke bhejta hoon.", voiceDriveId:"", voiceData:"", at:now-1*DAY+3600000, _synced:true}
+    ],
+    audit:[], announcements:[]};
     try {
       const saved = JSON.parse(localStorage.getItem("raza-live-session") || "null");
       if (saved && saved.access_token){ SESSION = saved; await loadLive();
