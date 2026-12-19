@@ -90,6 +90,13 @@ body.dark .progress{background:#24365a}
 .zoombar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .zoombar .zval{font-weight:800;min-width:52px;text-align:center}
 .maxbar{display:none}
+.palette{display:none;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0;padding:8px;border:1px solid var(--line);border-radius:11px;background:var(--card,#fff)}
+.palette.open{display:flex}
+.cdot{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--line);cursor:pointer;padding:0}
+.cdot.on{box-shadow:0 0 0 2.5px var(--gold)}
+.curdot{display:inline-block;width:13px;height:13px;border-radius:50%;vertical-align:-2px;margin-right:5px;border:1.5px solid #fff;box-shadow:0 0 0 1px var(--line)}
+#pdfPages img.page{width:100%;display:block;border-radius:0}
+#pdfPages img.page + img.page{border-top:6px solid #e8dcc0}
 body.paper-max .paper-scroll{position:fixed;inset:0;z-index:998;max-height:none;height:100vh;border:0;border-radius:0;background:#fff}
 body.paper-max .paper-scroll iframe{height:100vh}
 body.paper-max .maxbar{display:flex;position:fixed;top:10px;right:10px;z-index:999;gap:6px;align-items:center;background:rgba(255,255,255,.96);padding:6px;border-radius:11px;box-shadow:0 6px 22px rgba(7,30,64,.35);border:1px solid var(--line)}
@@ -162,6 +169,7 @@ body.dark .announce{background:#1d2c49}
   <div id="app"></div>
 </main>
 <footer>RAZA ACADEMY — Online Test Portal<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="config.js"></script>
 <script>
 "use strict";
@@ -1041,7 +1049,7 @@ function renderTeacher(){
   $("#app").innerHTML = nav + body;
   if (MARK) initMarkCanvas();
 }
-window.openMarking = (sid)=>{ MARK = {subId:sid, tool:"pen", color:"#d64545", zoom:100}; render(); };
+window.openMarking = (sid)=>{ MARK = {subId:sid, tool:"pen", color:"#d64545", zoom:100, size:1, palette:false}; render(); };
 window.closeMarking = ()=>{ MARK = null; render(); };
 function markingHTML(){
   const s = DB.subs.find(x=>x.id===MARK.subId); if(!s){ MARK=null; return ""; }
@@ -1060,6 +1068,12 @@ function markingHTML(){
         <button class="btn light ${MARK.tool==="text"?"on":""}" onclick="setTool('text')">T Text Comment</button>
         <button class="btn light" onclick="clearMarking()">Clear</button>
         <button class="btn gold" onclick="downloadSolved('${s.id}')">Download / Print</button>
+        <button class="btn light" onclick="togglePalette()"><span class="curdot" style="background:${MARK.color}"></span>Colour</button>
+      </div>
+      <div class="palette ${MARK.palette?"open":""}" id="palette">
+        ${["#d64545","#2456c8","#1e9e4a","#222222","#7b3fc8","#e07b00"].map(c=>`<button class="cdot ${MARK.color===c?"on":""}" style="background:${c}" onclick="setMarkColor('${c}')" aria-label="colour"></button>`).join("")}
+        <span class="small" style="margin-left:6px">Pen size:</span>
+        ${[[0.6,"S"],[1,"M"],[1.8,"L"]].map(([v,l])=>`<button class="btn light ${MARK.size===v?"on":""}" style="padding:5px 11px" onclick="setMarkSize(${v})">${l}</button>`).join("")}
       </div>
       <div class="zoombar">
         <button class="btn light" onclick="markZoom(-25)">Zoom −</button>
@@ -1077,9 +1091,9 @@ function markingHTML(){
       <div class="paper-scroll" id="paperScroll">
       ${isImg
         ? `<div id="zoomBox" style="width:${MARK.zoom}%"><div class="paper" id="markWrap" style="padding:0"><img class="page" id="markImg" src="${s.fileData}" alt="solved paper"><canvas id="markCanvas" width="1000" height="1250"></canvas></div></div>`
-        : filePreviewHTML(s.fileName, s.fileData, "")}
+        : `<div id="zoomBox" style="width:${MARK.zoom}%"><div class="paper" id="markWrap" style="padding:0"><div id="pdfPages"><p class="small" style="padding:14px">Paper load ho raha hai…</p></div><canvas id="markCanvas" width="1200" height="1600"></canvas></div></div>`}
       </div>
-      ${isImg ? `<p class="small">Mark with pen, tick, cross or text. Zoom + se paper bara karein.</p>` : `<p class="small">PDF: Full Screen ya Zoom se bara dekhein. Print karke check karein to checked file neeche upload karein.</p>`}
+      <p class="small">Pen, tick, cross ya text se marking karein. Colour chun-te hi palette band ho jayegi. Maximize se paper poori screen par.</p>
     </div>
     <div class="card markside"><h3>Marks and Remarks</h3>
       ${t.questions&&t.questions.length?`<p class="small"><b>Question-wise marks</b> — total auto-calculated.</p>
@@ -1108,6 +1122,15 @@ window.setTool = (tool)=>{ MARK.tool = tool;
   const names = {pen:"Pen", tick:"Tick", cross:"Cross", text:"Text"};
   document.querySelectorAll(".tools .btn").forEach(b=>{ if(b.textContent.includes(names[tool])) b.classList.add("on"); });
 };
+window.togglePalette = ()=>{ MARK.palette = !MARK.palette; const el=$("#palette"); if(el) el.classList.toggle("open", MARK.palette); };
+window.setMarkColor = (c)=>{ MARK.color = c; MARK.palette = false;
+  const el=$("#palette"); if(el){ el.classList.remove("open");
+    el.querySelectorAll(".cdot").forEach(d=>d.classList.toggle("on", d.style.background && rgbToHex(d.style.background)===c)); }
+  const dot=document.querySelector(".curdot"); if(dot) dot.style.background = c; };
+window.setMarkSize = (v)=>{ MARK.size = v; MARK.palette = false;
+  const el=$("#palette"); if(el) el.classList.remove("open"); };
+function rgbToHex(rgb){ const m = String(rgb).match(/\d+/g); if(!m||m.length<3) return rgb;
+  return "#" + m.slice(0,3).map(n=>Number(n).toString(16).padStart(2,"0")).join(""); }
 window.markZoom = (d)=>{ MARK.zoom = Math.min(300, Math.max(50, (MARK.zoom||100) + d));
   const z = $("#zoomBox"); if (z) z.style.width = MARK.zoom + "%";
   const v = $("#zoomVal"); if (v) v.textContent = MARK.zoom + "%";
@@ -1123,14 +1146,51 @@ window.markFullscreen = ()=>{ const sc = $("#paperScroll"); if (!sc) return;
 window.reportPaper = (sid)=>{ audit("Teacher " + ME.code + " reported submission " + sid); persist();
   toast("Reported to admin."); };
 let markCtx = null, drawing = false;
+async function renderPdfPages(s, c){
+  const holder = $("#pdfPages"); if(!holder) return false;
+  try{
+    if (!window.pdfjsLib) throw new Error("pdf.js load nahi hua");
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const b64 = (s.fileData||"").split(",")[1] || "";
+    const bytes = Uint8Array.from(atob(b64), ch=>ch.charCodeAt(0));
+    const pdf = await pdfjsLib.getDocument({data:bytes}).promise;
+    holder.innerHTML = "";
+    let totalH = 0; const W = 1200;
+    for (let i=1;i<=pdf.numPages;i++){
+      const page = await pdf.getPage(i);
+      const vp0 = page.getViewport({scale:1});
+      const scale = W / vp0.width;
+      const vp = page.getViewport({scale});
+      const pc = document.createElement("canvas"); pc.width = Math.round(vp.width); pc.height = Math.round(vp.height);
+      await page.render({canvasContext: pc.getContext("2d"), viewport: vp}).promise;
+      const im = document.createElement("img"); im.className = "page"; im.src = pc.toDataURL("image/jpeg", 0.85); im.alt = "page " + i;
+      holder.appendChild(im); totalH += pc.height;
+    }
+    c.width = W; c.height = totalH;
+    return true;
+  }catch(e){
+    holder.innerHTML = `<iframe src="${s.fileData}" style="width:100%;height:82vh;border:0;background:#fff"></iframe><p class="small" style="padding:8px">On-screen marking load nahi hui — print karke check karein aur checked file upload karein.</p>`;
+    c.style.display = "none";
+    return false;
+  }
+}
 function initMarkCanvas(){
   const c = $("#markCanvas"); if(!c) return;
   const img = $("#markImg");
+  if (!img && $("#pdfPages") && !MARK._pdfDone){
+    MARK._pdfDone = true;
+    const s = DB.subs.find(x=>x.id===MARK.subId);
+    renderPdfPages(s, c).then(ok=>{ if(ok) setupMarkDrawing(c); });
+    return;
+  }
   const fit = ()=>{ if(img && img.naturalWidth){ const sc = Math.min(1, 1400/Math.max(img.naturalWidth, img.naturalHeight));
     c.width = Math.round(img.naturalWidth*sc); c.height = Math.round(img.naturalHeight*sc); } };
   if (img && img.complete) fit(); else if (img) img.onload = fit;
+  setupMarkDrawing(c);
+}
+function setupMarkDrawing(c){
   markCtx = c.getContext("2d"); markCtx.lineWidth = 4; markCtx.lineCap = "round"; markCtx.strokeStyle = MARK.color; markCtx.fillStyle = MARK.color;
-  const styleCtx = ()=>{ markCtx.lineWidth = Math.max(3, c.width/260); markCtx.lineCap = "round"; markCtx.strokeStyle = MARK.color; markCtx.fillStyle = MARK.color; };
+  const styleCtx = ()=>{ markCtx.lineWidth = Math.max(3, c.width/260) * (MARK.size||1); markCtx.lineCap = "round"; markCtx.strokeStyle = MARK.color; markCtx.fillStyle = MARK.color; };
   const pos = (e)=>{ const r = c.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*c.width, y:(e.clientY-r.top)/r.height*c.height}; };
   c.onpointerdown = (e)=>{ styleCtx(); const p = pos(e);
     if (MARK.tool === "tick" || MARK.tool === "cross"){
