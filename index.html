@@ -1041,9 +1041,9 @@ function renderTeacher(){
       <td><button class="btn green" onclick="openMarking('${s.id}')">Check</button></td></tr>`;}).join("") || `<tr><td colspan="5">No pending papers.</td></tr>`}
     </table></div>
     <h2>Checked Papers</h2>
-    <div class="tablewrap"><table><tr><th>Student Code</th><th>Test</th><th>Marks</th><th>Checked On</th><th>Delete Countdown</th></tr>
+    <div class="tablewrap"><table><tr><th>Student Code</th><th>Test</th><th>Marks</th><th>Checked On</th><th>Delete Countdown</th><th>Action</th></tr>
     ${done.map(s=>{const t=testById(s.testId), st=userById(s.studentId);
-      return `<tr><td>${esc(st?st.code:"—")}</td><td>${esc(t.title)}</td><td><b>${s.obtained}/${t.total}</b></td><td>${fmtDate(s.checkedAt)}</td><td>${deleteCountdown(s)}</td></tr>`;}).join("") || `<tr><td colspan="5">No checked papers yet.</td></tr>`}
+      return `<tr><td>${esc(st?st.code:"—")}</td><td>${esc(t.title)}</td><td><b>${s.obtained}/${t.total}</b></td><td>${fmtDate(s.checkedAt)}</td><td>${deleteCountdown(s)}</td><td><button class="btn light" onclick="openMarking('${s.id}')">Recheck</button></td></tr>`;}).join("") || `<tr><td colspan="6">No checked papers yet.</td></tr>`}
     </table></div>`;
   }
   $("#app").innerHTML = nav + body;
@@ -1058,6 +1058,7 @@ function markingHTML(){
   return `
   <button class="btn light" onclick="closeMarking()">← Back</button>
   <h2>Marking — ${esc(t.title)} (${esc(t.subject)})</h2>
+  ${s.status==="checked" ? `<p class="small"><b>Recheck:</b> pehle checked ${s.obtained}/${t.total} · ${fmtDate(s.checkedAt)}. Marks badal kar dobara Submit karein — student ki progress update ho jayegi.</p>` : ""}
   <p class="small"><b>Student Code:</b> ${esc(st?st.code:"—")} · <b>Class:</b> ${esc(className(t.classId))} · <b>Submit:</b> ${fmtDate(s.submittedAt)} · <b>Total Marks:</b> ${t.total}</p>
   <div class="markwrap">
     <div>
@@ -1069,6 +1070,8 @@ function markingHTML(){
         <button class="btn light" onclick="clearMarking()">Clear</button>
         <button class="btn gold" onclick="downloadSolved('${s.id}')">Download / Print</button>
         <button class="btn light" onclick="togglePalette()"><span class="curdot" style="background:${MARK.color}"></span>Colour</button>
+        <button class="btn light" onclick="saveDraft()">Save Draft</button>
+        <button class="btn green" onclick="submitChecked()">Submit</button>
       </div>
       <div class="palette ${MARK.palette?"open":""}" id="palette">
         ${["#d64545","#2456c8","#1e9e4a","#222222","#7b3fc8","#e07b00"].map(c=>`<button class="cdot ${MARK.color===c?"on":""}" style="background:${c}" onclick="setMarkColor('${c}')" aria-label="colour"></button>`).join("")}
@@ -1086,6 +1089,8 @@ function markingHTML(){
         <button class="btn light" onclick="markZoom(-25)">Zoom −</button>
         <span class="zval" id="zoomVal2">${MARK.zoom}%</span>
         <button class="btn light" onclick="markZoom(25)">Zoom +</button>
+        <button class="btn light" onclick="saveDraft()">Save Draft</button>
+        <button class="btn green" onclick="marksAndSubmit()">Marks &amp; Submit</button>
         <button class="btn navy" onclick="markMaximize()">Minimize ⛶</button>
       </div>
       <div class="paper-scroll" id="paperScroll">
@@ -1098,10 +1103,10 @@ function markingHTML(){
     <div class="card markside"><h3>Marks and Remarks</h3>
       ${t.questions&&t.questions.length?`<p class="small"><b>Question-wise marks</b> — total auto-calculated.</p>
       ${t.questions.map(q=>`<div class="qrow"><label>${esc(q.label)} · ${esc(q.topic)} <span class="small">/ ${q.total}</span></label>
-        <input class="qmark" data-qid="${q.id}" data-max="${q.total}" type="number" min="0" max="${q.total}" placeholder="0" oninput="sumQMarks()"></div>`).join("")}`:""}
+        <input class="qmark" data-qid="${q.id}" data-max="${q.total}" type="number" min="0" max="${q.total}" placeholder="0" value="${(s.qmarks&&s.qmarks[q.id]!=null)?s.qmarks[q.id]:""}" oninput="sumQMarks()"></div>`).join("")}`:""}
       <label>Total Marks</label><input value="${t.total}" readonly>
-      <label>Obtained Marks *</label><input id="mkObtained" type="number" min="0" max="${t.total}" placeholder="e.g. 42" ${t.questions&&t.questions.length?"readonly":""}>
-      <label>Remarks</label><textarea id="mkRemarks" rows="4" placeholder="e.g. Concept clear. Improve presentation."></textarea>
+      <label>Obtained Marks *</label><input id="mkObtained" type="number" min="0" max="${t.total}" placeholder="e.g. 42" value="${s.obtained!=null?s.obtained:""}" ${t.questions&&t.questions.length?"readonly":""}>
+      <label>Remarks</label><textarea id="mkRemarks" rows="4" placeholder="e.g. Concept clear. Improve presentation.">${esc(s.remarks||"")}</textarea>
       <label>Checked Paper Upload (if printed)</label>
       <input id="mkCheckedFile" type="file" accept="application/pdf,image/*">
       <div style="margin-top:14px"><button class="btn green" style="width:100%;padding:13px" onclick="submitChecked()">Submit Checked Paper</button></div>
@@ -1184,9 +1189,16 @@ function initMarkCanvas(){
     return;
   }
   const fit = ()=>{ if(img && img.naturalWidth){ const sc = Math.min(1, 1400/Math.max(img.naturalWidth, img.naturalHeight));
-    c.width = Math.round(img.naturalWidth*sc); c.height = Math.round(img.naturalHeight*sc); } };
+    c.width = Math.round(img.naturalWidth*sc); c.height = Math.round(img.naturalHeight*sc); drawExistingMarking(c); } };
   if (img && img.complete) fit(); else if (img) img.onload = fit;
   setupMarkDrawing(c);
+}
+function drawExistingMarking(c){
+  const s = DB.subs.find(x=>x.id===MARK.subId);
+  if (!s || !s.marking) return;
+  const im = new Image();
+  im.onload = ()=>{ c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); };
+  im.src = s.marking;
 }
 function setupMarkDrawing(c){
   markCtx = c.getContext("2d"); markCtx.lineWidth = 4; markCtx.lineCap = "round"; markCtx.strokeStyle = MARK.color; markCtx.fillStyle = MARK.color;
@@ -1201,8 +1213,27 @@ function setupMarkDrawing(c){
   };
   c.onpointermove = (e)=>{ if(!drawing) return; const p = pos(e); markCtx.lineTo(p.x, p.y); markCtx.stroke(); };
   c.onpointerup = c.onpointercancel = ()=>{ drawing = false; };
+  if ($("#pdfPages")) drawExistingMarking(c);
 }
 window.clearMarking = ()=>{ const c=$("#markCanvas"); if(c) c.getContext("2d").clearRect(0,0,c.width,c.height); };
+window.saveDraft = ()=>{
+  const s = DB.subs.find(x=>x.id===MARK.subId); if(!s) return;
+  const c = $("#markCanvas");
+  if (c && c.style.display !== "none"){ s.marking = c.toDataURL("image/png"); s.markingDriveId = ""; }
+  const qm = {};
+  document.querySelectorAll(".qmark").forEach(inp=>{ if(inp.value!=="") qm[inp.dataset.qid]=Math.min(Number(inp.value)||0,Number(inp.dataset.max)); });
+  if (Object.keys(qm).length) s.qmarks = Object.assign({}, s.qmarks||{}, qm);
+  const r = $("#mkRemarks"); if (r) s.remarks = r.value.trim();
+  persist();
+  toast("Draft saved. Baad mein yahin se checking jaari rakh sakte hain.");
+};
+window.marksAndSubmit = ()=>{
+  if (document.body.classList.contains("paper-max")) markMaximize();
+  const side = document.querySelector(".markside");
+  if (side) side.scrollIntoView({behavior:"smooth", block:"start"});
+  const first = document.querySelector(".qmark") || $("#mkObtained");
+  if (first) setTimeout(()=>first.focus(), 350);
+};
 window.submitChecked = async ()=>{
   const s = DB.subs.find(x=>x.id===MARK.subId), t = testById(s.testId);
   const qmarks={};
@@ -1217,9 +1248,9 @@ window.submitChecked = async ()=>{
   if (obtained === null || isNaN(obtained)) return toast("Enter obtained marks first.");
   if (obtained < 0 || obtained > t.total) return toast("Marks must be 0–" + t.total + ".");
   const f = $("#mkCheckedFile").files[0];
-  if (f){ const up = await processUpload(f); s.checkedFileName = up.name; s.checkedFileData = up.data; }
+  if (f){ const up = await processUpload(f); s.checkedFileName = up.name; s.checkedFileData = up.data; s.checkedDriveId = ""; }
   const c = $("#markCanvas");
-  if (c) s.marking = c.toDataURL("image/png");
+  if (c && c.style.display !== "none"){ s.marking = c.toDataURL("image/png"); s.markingDriveId = ""; }
   s.obtained = obtained; s.qmarks = qmarks; s.recheckApproved=false; s.remarks = $("#mkRemarks").value.trim();
   s.status = "checked"; s.checkedAt = Date.now(); s.checkedBy = ME.id;
   s.deleteAt = Date.now() + DB.settings.deleteDays*DAY; s.filesDeleted = false;
@@ -1503,7 +1534,7 @@ async function syncLive(){
     await up("submissions", DB.subs.filter(x=>x.studentId===ME.id && x.status==="submitted" && !x.recheckApproved).map(subRow));
   }
   await up("submission_question_marks", DB.subs
-    .filter(x=>isAdmin || x.checkedBy===ME.id)
+    .filter(x=>isAdmin || x.checkedBy===ME.id || (isTeacher && (testById(x.testId)||{}).teacherId===ME.id))
     .flatMap(s=>Object.entries(s.qmarks||{})
       .filter(([qid])=>/^[0-9a-f-]{36}$/i.test(qid))
       .map(([qid,v])=>({submission_id:s.id, question_id:qid, obtained_marks:v}))));
