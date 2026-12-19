@@ -1399,8 +1399,9 @@ window.toggleVoiceNote = async (subId)=>{
       const blob = new Blob(chunks,{type:rec.mimeType||"audio/webm"});
       const data = await new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(blob); });
       DB.messages = DB.messages||[];
-      DB.messages.push({id:uid("m"), subId, senderId:ME.id, kind:"voice", body:"", voiceDriveId:"", voiceData:data, at:Date.now(), _synced:false});
-      refreshChat(subId); persist(); };
+      const small = data.length < 700000;
+      DB.messages.push({id:uid("m"), subId, senderId:ME.id, kind:"voice", body: small?data:"", voiceDriveId:"", voiceData:data, at:Date.now(), _synced:false});
+      refreshChat(subId); persist(); toast("Voice note bhej diya gaya."); };
     REC={rec, t0:Date.now()}; rec.start(); if (btn) btn.textContent="Stop 0:00";
     REC.timer = setInterval(()=>{ const el=$("#vbtn-"+subId); if (!el || !REC){ clearInterval(REC?REC.timer:0); return; }
       const sec=Math.floor((Date.now()-REC.t0)/1000); el.textContent="Stop "+Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
@@ -1414,7 +1415,7 @@ window.playVoice = async (mid)=>{ const m=(DB.messages||[]).find(x=>x.id===mid);
   if (VN_PLAYER && VN_ID===mid){ VN_PLAYER.pause(); VN_PLAYER=null; VN_ID=null; if (st) st.textContent=""; return; }
   try{
     if (!m.voiceData && m.voiceDriveId){ if (st) st.textContent="load ho raha hai…"; m.voiceData = await driveGet(m.voiceDriveId); }
-    if (!m.voiceData) throw new Error("Voice file nahi mili");
+    if (!m.voiceData) throw new Error("Ye purani voice note adhoori save hui thi — bhejne walay ko dobara bhejna hoga");
     if (VN_PLAYER) VN_PLAYER.pause();
     VN_PLAYER = new Audio(m.voiceData); VN_ID = mid;
     VN_PLAYER.onended = ()=>{ VN_PLAYER=null; VN_ID=null; const s2=$("#vstat-"+mid); if (s2) s2.textContent=""; };
@@ -1509,7 +1510,7 @@ async function pollChat(){
     const rows = await sbFetch("/rest/v1/messages?select=*&order=at.asc&limit=1500");
     const known = new Set((DB.messages||[]).map(m=>m.id));
     let changed=false;
-    for (const r of rows){ if (!known.has(r.id)){ DB.messages.push({id:r.id, subId:r.submission_id, senderId:r.sender_id, kind:r.kind||"text", body:r.body||"", voiceDriveId:r.voice_drive_id||"", voiceData:"", at:+new Date(r.at), _synced:true}); changed=true; } }
+    for (const r of rows){ if (!known.has(r.id)){ DB.messages.push({id:r.id, subId:r.submission_id, senderId:r.sender_id, kind:r.kind||"text", body:r.body||"", voiceDriveId:r.voice_drive_id||"", voiceData:(r.body||"").startsWith("data:audio")?r.body:"", at:+new Date(r.at), _synced:true}); changed=true; } }
     if (changed) document.querySelectorAll(".chatmsgs").forEach(el=>refreshChat(el.id.replace("chatmsgs-","")));
     handleSignals();
   }catch(e){}
@@ -1756,7 +1757,7 @@ async function loadLive(){
       deleteAt:s.delete_at?+new Date(s.delete_at):null, filesDeleted:!!s.files_deleted})),
     audit: auditRows.map(a=>({id:a.id, at:+new Date(a.at), actor:a.actor_code, action:a.action})),
     messages: (msgRows||[]).map(m=>({id:m.id, subId:m.submission_id, senderId:m.sender_id, kind:m.kind||"text",
-      body:m.body||"", voiceDriveId:m.voice_drive_id||"", voiceData:"", at:+new Date(m.at), _synced:true}))
+      body:m.body||"", voiceDriveId:m.voice_drive_id||"", voiceData:(m.body||"").startsWith("data:audio")?m.body:"", at:+new Date(m.at), _synced:true}))
   };
   await hydrateDriveFiles();
 }
@@ -1877,7 +1878,7 @@ async function syncLive(){
     catch(e){ throw new Error("audit_log — " + e.message); }
     fresh.forEach(a=>a._synced=true);
   }
-  const newMsgs = (DB.messages||[]).filter(m=>!m._synced);
+  const newMsgs = (DB.messages||[]).filter(m=>!m._synced && !(m.kind==="voice" && !m.voiceDriveId && !(m.body||"").startsWith("data:audio")));
   if (newMsgs.length){
     try { await sbFetch("/rest/v1/messages", {method:"POST", headers:{"Prefer":"return=minimal"},
       body: newMsgs.map(m=>({id:m.id, submission_id:m.subId, sender_id:m.senderId, kind:m.kind, body:m.body||"", voice_drive_id:m.voiceDriveId||null}))}); }
