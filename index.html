@@ -1551,7 +1551,14 @@ async function syncLive(){
       .filter(([qid])=>/^[0-9a-f-]{36}$/i.test(qid))
       .map(([qid,v])=>({submission_id:s.id, question_id:qid, obtained_marks:v}))));
   const fresh = DB.audit.filter(a=>!a._synced);
-  if (fresh.length){ await up("audit_log", fresh.map(a=>({actor_code:a.actor, action:a.action}))); fresh.forEach(a=>a._synced=true); }
+  if (fresh.length){
+    // audit_log append-only hai (UPDATE policy nahi) — merge-upsert RLS par rukta hai,
+    // is liye seedha INSERT karein.
+    try { await sbFetch("/rest/v1/audit_log", {method:"POST", headers:{"Prefer":"return=minimal"},
+      body: fresh.map(a=>({actor_code:a.actor, action:a.action}))}); }
+    catch(e){ throw new Error("audit_log — " + e.message); }
+    fresh.forEach(a=>a._synced=true);
+  }
   if (driveFails.length) window._driveWarn = "Marks save ho gaye hain, lekin paper file Drive par upload nahi hui (" + driveFails.join("; ") + "). Save Draft dobara dabayein.";
 }
 
