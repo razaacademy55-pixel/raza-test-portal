@@ -182,7 +182,7 @@ body.dark .announce{background:#1d2c49}
 <div id="callBanner"></div><audio id="remoteAudio" autoplay></audio>
   <div id="app"></div>
 </main>
-<footer>RAZA ACADEMY — Online Test Portal<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
+<footer>RAZA ACADEMY — Online Test Portal · v25<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -1370,7 +1370,7 @@ function chatHTML(subId){
   return `<div class="chatbox" id="chatbox-${subId}">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <b>Chat — ${esc(other)}</b>
-      ${ME.role!=="admin" ? `<button class="btn green" onclick="startCall('${subId}')">Voice Call</button>` : `<span class="badge wait">Admin view</span>`}
+      <span style="display:flex;gap:6px"><button class="btn light" onclick="speakerTest()">Awaz Test</button>${ME.role!=="admin" ? `<button class="btn green" onclick="startCall('${subId}')">Voice Call</button>` : `<span class="badge wait">Admin view</span>`}</span>
     </div>
     <p class="small">Ye chat admin ko bhi nazar aati hai. Phone number ya WhatsApp share na karein.</p>
     <div class="chatmsgs" id="chatmsgs-${subId}">${chatMsgsHTML(subId)}</div>
@@ -1409,6 +1409,16 @@ async function blobToWav(blob){
   try{ ac.close(); }catch(e){}
   return {dataUrl, peak};
 }
+window.speakerTest = ()=>{
+  try{
+    const AC=new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(), g=AC.createGain();
+    o.frequency.value=880; g.gain.value=0.15;
+    o.connect(g); g.connect(AC.destination); o.start();
+    setTimeout(()=>{ o.stop(); AC.close(); }, 700);
+    toast("Beep ki awaz aani chahiye — na aaye to speaker/volume check karein.");
+  }catch(e){ toast("Awaz test nahi ho saka: "+esc(e.message), true); }
+};
 window.toggleVoiceNote = async (subId)=>{
   const btn=$("#vbtn-"+subId);
   if (REC){ REC.rec.stop(); return; }
