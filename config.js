@@ -15,7 +15,7 @@
 window.RAZA_CONFIG = {
   SUPABASE_URL: "https://cpwpqjohkustdbroluxb.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_EbT5g1JFLd4psJD-6iStNw_3cRtTIED",
-  DRIVE_BRIDGE_URL: "https://script.google.com/macros/s/AKfycbxuCoUcYITDaEWZj_KC5jM9x1etc-aDZqWFBIZ4X39s5pPrh6j01Evf9dEQWtdChLjK/exec",
+  DRIVE_BRIDGE_URL: "https://script.google.com/macros/s/AKfycbwHBP5cuZ7xrYckJBzuJBIi_CRjuzOl_qiCJbwlNw0nk_8wNtwAygw9Tt8IE_talY59/exec",
   ACADEMY_NAME: "RAZA ACADEMY",
   ACADEMY_PLACE: "Taqwa Colony, Jhang City",
   ACADEMY_CONTACT: "0319-4251205",
