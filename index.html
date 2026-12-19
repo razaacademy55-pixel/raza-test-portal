@@ -704,7 +704,6 @@ function renderLogin(){
       <button class="btn green" onclick="demoLogin('RA-9B-014','student123')">Student Demo · RA-9B-014 / student123</button>
     </div>
     <p class="small"><button class="btn light" onclick="resetDemo()">Reset demo data</button></p>`}
-    <div class="privacy"><b>Privacy:</b> No direct teacher–student contact.</div>
   </div>`;
 }
 window.resetDemo = ()=>{ localStorage.removeItem(LS_KEY); loadDemo(); toast("Demo data reset."); render(); };
@@ -1087,7 +1086,6 @@ function renderTeacher(){
     const done = teacherSubs().filter(s=>s.status==="checked").sort((a,b)=>b.checkedAt-a.checkedAt);
     const ts2=teacherStats(ME.id);
     body = `
-    <div class="privacy"><b>Privacy:</b> Student code only. No name or contact.</div>
     ${announcementsHTML("teachers")}
     ${ts2.latePending?`<div class="card alertcard"><h3>Checking Deadline Alert</h3><p class="small"><b>${ts2.latePending} paper(s)</b> past checking deadline. Please check first.</p></div>`:""}
     <div class="grid">
@@ -1566,7 +1564,6 @@ function renderStudent(){
     </table></div>`;
   } else {
     body = `
-    <div class="privacy"><b>Privacy:</b> No teacher contact shown.</div>
     ${announcementsHTML("students")}
     <div class="grid">
       <div class="card"><div class="num">${myTests().filter(t=>!subFor(t.id,ME.id) && Date.now()<=t.deadline).length}</div><div class="label">Active Tests</div></div>
