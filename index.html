@@ -23,7 +23,7 @@ h1{margin:0;font-size:17px;letter-spacing:.8px;font-weight:800;line-height:1.15}
 .hbtn{position:relative;width:35px;height:35px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.13);color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
 .hbtn:hover{background:rgba(255,255,255,.25)}
 .hbtn .bdg{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;font-size:10px;font-weight:800;min-width:17px;height:17px;border-radius:99px;display:grid;place-items:center;padding:0 4px}
-.wrap{max-width:1080px;margin:14px auto;padding:0 12px 44px}
+.wrap{max-width:1360px;margin:14px auto;padding:0 12px 44px}
 .notice{background:#fff7db;border:1px solid #eed27c;border-left:4px solid var(--gold);padding:9px 12px;border-radius:11px;margin-bottom:11px;line-height:1.5;font-size:13px;color:#4a3d05}
 body.dark .notice{background:#2c270f;color:#f3e2a0}
 .privacy{background:#e9f7ee;border:1px solid #b7e3c6;border-left:4px solid var(--green);padding:9px 12px;border-radius:11px;margin:10px 0;line-height:1.5;font-size:13px;color:#14532d}
@@ -82,6 +82,19 @@ body.dark .progress{background:#24365a}
 .paper img.page{width:100%;border-radius:7px;display:block}
 #markCanvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .tools{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.tools .btn.on{outline:2.5px solid var(--gold);background:var(--navy);color:#fff}
+.markwrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;align-items:start}
+.markside{position:sticky;top:10px}
+.paper-scroll{overflow:auto;max-height:88vh;border:1px solid var(--line);border-radius:12px;background:#fff}
+.paper-scroll iframe{width:100%;height:88vh;border:0;display:block;background:#fff}
+.paper-scroll .paper{border:0;border-radius:0}
+.zoombar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.zoombar .zval{font-weight:800;min-width:52px;text-align:center}
+.maxbar{display:none}
+body.paper-max .paper-scroll{position:fixed;inset:0;z-index:998;max-height:none;height:100vh;border:0;border-radius:0;background:#fff}
+body.paper-max .paper-scroll iframe{height:100vh}
+body.paper-max .maxbar{display:flex;position:fixed;top:10px;right:10px;z-index:999;gap:6px;align-items:center;background:rgba(255,255,255,.96);padding:6px;border-radius:11px;box-shadow:0 6px 22px rgba(7,30,64,.35);border:1px solid var(--line)}
+body.paper-max{overflow:hidden}
+@media(max-width:920px){.markwrap{grid-template-columns:1fr}.markside{position:static}.paper-scroll{max-height:78vh}.paper-scroll iframe{height:78vh}}
 footer{text-align:center;color:var(--muted);padding:18px;line-height:1.6;font-weight:600;font-size:12.5px}
 .hidden{display:none!important}
 .countdown{font-weight:700;color:#8a6100}
@@ -500,7 +513,7 @@ function downloadData(name, dataUrl){
 function filePreviewHTML(name, data, marking){
   if (!data) return `<p class="small">No file.</p>`;
   if (/^data:image\//.test(data)) return `<div class="paper"><img class="page" src="${data}" alt="paper">${marking?`<img class="page" src="${marking}" alt="marking" style="position:absolute;inset:0;height:100%;object-fit:contain">`:""}</div>`;
-  if (/^data:application\/pdf/.test(data)) return `<iframe src="${data}" style="width:100%;height:520px;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>${marking?`<p class="small">Teacher ki on-screen marking:</p><div class="paper"><img class="page" src="${marking}" alt="marking"></div>`:""}`;
+  if (/^data:application\/pdf/.test(data)) return `<iframe src="${data}" style="width:100%;height:82vh;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>${marking?`<p class="small">Teacher ki on-screen marking:</p><div class="paper"><img class="page" src="${marking}" alt="marking"></div>`:""}`;
   return `<p class="small">File: ${esc(name||"paper")} — download to view.</p>`;
 }
 /* Tasveer compress: max 1600px, JPEG quality 0.72 (hedef ~1-1.5MB per paper) */
@@ -1028,7 +1041,7 @@ function renderTeacher(){
   $("#app").innerHTML = nav + body;
   if (MARK) initMarkCanvas();
 }
-window.openMarking = (sid)=>{ MARK = {subId:sid, tool:"pen", color:"#d64545"}; render(); };
+window.openMarking = (sid)=>{ MARK = {subId:sid, tool:"pen", color:"#d64545", zoom:100}; render(); };
 window.closeMarking = ()=>{ MARK = null; render(); };
 function markingHTML(){
   const s = DB.subs.find(x=>x.id===MARK.subId); if(!s){ MARK=null; return ""; }
@@ -1038,7 +1051,7 @@ function markingHTML(){
   <button class="btn light" onclick="closeMarking()">← Back</button>
   <h2>Marking — ${esc(t.title)} (${esc(t.subject)})</h2>
   <p class="small"><b>Student Code:</b> ${esc(st?st.code:"—")} · <b>Class:</b> ${esc(className(t.classId))} · <b>Submit:</b> ${fmtDate(s.submittedAt)} · <b>Total Marks:</b> ${t.total}</p>
-  <div class="two">
+  <div class="markwrap">
     <div>
       <div class="tools">
         <button class="btn light ${MARK.tool==="pen"?"on":""}" onclick="setTool('pen')">✎ Pen / Stylus</button>
@@ -1048,12 +1061,27 @@ function markingHTML(){
         <button class="btn light" onclick="clearMarking()">Clear</button>
         <button class="btn gold" onclick="downloadSolved('${s.id}')">Download / Print</button>
       </div>
+      <div class="zoombar">
+        <button class="btn light" onclick="markZoom(-25)">Zoom −</button>
+        <span class="zval" id="zoomVal">${MARK.zoom}%</span>
+        <button class="btn light" onclick="markZoom(25)">Zoom +</button>
+        <button class="btn light" onclick="markFullscreen()">Full Screen</button>
+        <button class="btn light" id="maxBtn" onclick="markMaximize()">Maximize ⛶</button>
+      </div>
+      <div class="maxbar">
+        <button class="btn light" onclick="markZoom(-25)">Zoom −</button>
+        <span class="zval" id="zoomVal2">${MARK.zoom}%</span>
+        <button class="btn light" onclick="markZoom(25)">Zoom +</button>
+        <button class="btn navy" onclick="markMaximize()">Minimize ⛶</button>
+      </div>
+      <div class="paper-scroll" id="paperScroll">
       ${isImg
-        ? `<div class="paper" id="markWrap" style="padding:0"><img class="page" id="markImg" src="${s.fileData}" alt="solved paper"><canvas id="markCanvas" width="1000" height="1250"></canvas></div>
-           <p class="small">Mark with pen, tick, cross or text.</p>`
-        : filePreviewHTML(s.fileName, s.fileData, "") + `<p class="small">PDF: print, check, upload checked file below.</p>`}
+        ? `<div id="zoomBox" style="width:${MARK.zoom}%"><div class="paper" id="markWrap" style="padding:0"><img class="page" id="markImg" src="${s.fileData}" alt="solved paper"><canvas id="markCanvas" width="1000" height="1250"></canvas></div></div>`
+        : filePreviewHTML(s.fileName, s.fileData, "")}
+      </div>
+      ${isImg ? `<p class="small">Mark with pen, tick, cross or text. Zoom + se paper bara karein.</p>` : `<p class="small">PDF: Full Screen ya Zoom se bara dekhein. Print karke check karein to checked file neeche upload karein.</p>`}
     </div>
-    <div class="card"><h3>Marks and Remarks</h3>
+    <div class="card markside"><h3>Marks and Remarks</h3>
       ${t.questions&&t.questions.length?`<p class="small"><b>Question-wise marks</b> — total auto-calculated.</p>
       ${t.questions.map(q=>`<div class="qrow"><label>${esc(q.label)} · ${esc(q.topic)} <span class="small">/ ${q.total}</span></label>
         <input class="qmark" data-qid="${q.id}" data-max="${q.total}" type="number" min="0" max="${q.total}" placeholder="0" oninput="sumQMarks()"></div>`).join("")}`:""}
@@ -1080,6 +1108,18 @@ window.setTool = (tool)=>{ MARK.tool = tool;
   const names = {pen:"Pen", tick:"Tick", cross:"Cross", text:"Text"};
   document.querySelectorAll(".tools .btn").forEach(b=>{ if(b.textContent.includes(names[tool])) b.classList.add("on"); });
 };
+window.markZoom = (d)=>{ MARK.zoom = Math.min(300, Math.max(50, (MARK.zoom||100) + d));
+  const z = $("#zoomBox"); if (z) z.style.width = MARK.zoom + "%";
+  const v = $("#zoomVal"); if (v) v.textContent = MARK.zoom + "%";
+  const v2 = $("#zoomVal2"); if (v2) v2.textContent = MARK.zoom + "%";
+  const sc = $("#paperScroll"); const f = sc ? sc.querySelector("iframe") : null;
+  if (f) f.style.height = Math.round(88 * MARK.zoom / 100) + "vh"; };
+window.markMaximize = ()=>{ const on = document.body.classList.toggle("paper-max");
+  const b = $("#maxBtn"); if (b) b.textContent = on ? "Minimize ⛶" : "Maximize ⛶"; };
+document.addEventListener("keydown", (e)=>{ if (e.key === "Escape" && document.body.classList.contains("paper-max")) markMaximize(); });
+window.markFullscreen = ()=>{ const sc = $("#paperScroll"); if (!sc) return;
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (sc.requestFullscreen) sc.requestFullscreen(); };
 window.reportPaper = (sid)=>{ audit("Teacher " + ME.code + " reported submission " + sid); persist();
   toast("Reported to admin."); };
 let markCtx = null, drawing = false;
