@@ -284,6 +284,10 @@ function seedData(){
       {id:"ann-1", title:"Weekly Test Schedule", body:"Tests will be uploaded every Monday and Thursday.", audience:"all", at: now-DAY, by:"admin"},
       {id:"ann-2", title:"Checking Deadline", body:"Please complete checking within 2 days.", audience:"teachers", at: now-12*3600000, by:"admin"}
     ],
+    messages: [
+      {id:"m-1", subId:"sub-1", senderId:"u-t04", kind:"text", body:"Beta, Q2 mein steps miss hain, dobara practice karein.", voiceDriveId:"", voiceData:"", at:now-1*DAY, _synced:true},
+      {id:"m-2", subId:"sub-1", senderId:"u-s14", kind:"text", body:"Sir, samajh gaya. Kal dobara solve karke bhejta hoon.", voiceDriveId:"", voiceData:"", at:now-1*DAY+3600000, _synced:true}
+    ],
     audit: [ {id:uid("a"), at: now-DAY, actor:"admin", action:"Demo sample data loaded"} ]
   };
 }
@@ -1832,11 +1836,7 @@ async function syncLive(){
   try{ if (localStorage.getItem("raza-portal-theme")==="dark") document.body.classList.add("dark"); }catch(e){}
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(()=>{});
   if (LIVE){
-    DB = {settings:{deleteDays:7,latePolicy:"grace",graceHours:12,checkDays:2}, classes:[], subjects:[], users:[], tests:[], subs:[], messages:[
-      {id:"m-1", subId:"sub-1", senderId:"u-t04", kind:"text", body:"Beta, Q2 mein steps miss hain, dobara practice karein.", voiceDriveId:"", voiceData:"", at:now-1*DAY, _synced:true},
-      {id:"m-2", subId:"sub-1", senderId:"u-s14", kind:"text", body:"Sir, samajh gaya. Kal dobara solve karke bhejta hoon.", voiceDriveId:"", voiceData:"", at:now-1*DAY+3600000, _synced:true}
-    ],
-    audit:[], announcements:[]};
+    DB = {settings:{deleteDays:7,latePolicy:"grace",graceHours:12,checkDays:2}, classes:[], subjects:[], users:[], tests:[], subs:[], messages:[], audit:[], announcements:[]};
     try {
       const saved = JSON.parse(localStorage.getItem("raza-live-session") || "null");
       if (saved && saved.access_token){ SESSION = saved; await loadLive();
