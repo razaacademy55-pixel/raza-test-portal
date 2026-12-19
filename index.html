@@ -1102,18 +1102,20 @@ function renderTeacher(){
       <td><span class="badge ${s.late?"late":"wait"}">${s.late?"Late":"Pending"}</span>
       ${s.recheckApproved?'<span class="badge info">Recheck</span>':""}
       <br><span class="small">${Date.now()>checkDeadline(t)?'<b style="color:#a51f1f">Past checking deadline</b>':"Check by "+fmtDate(checkDeadline(t))}</span></td>
-      <td><button class="btn green" onclick="openMarking('${s.id}')">Check</button></td></tr>`;}).join("") || `<tr><td colspan="5">No pending papers.</td></tr>`}
+      <td><button class="btn green" onclick="openMarking('${s.id}')">Check</button> <button class="btn light" onclick="toggleChat('${s.id}')">Chat${chatMsgs(s.id).length?` (${chatMsgs(s.id).length})`:""}</button></td></tr>`;}).join("") || `<tr><td colspan="5">No pending papers.</td></tr>`}
     </table></div>
+    ${pend.map(s=>`<div id="chatwrap-${s.id}" class="hidden" style="margin:10px 0">${chatHTML(s.id)}</div>`).join("")}
     <h2>Checked Papers</h2>
     <div class="tablewrap"><table><tr><th>Student Code</th><th>Test</th><th>Marks</th><th>Checked On</th><th>Delete Countdown</th><th>Action</th></tr>
     ${done.map(s=>{const t=testById(s.testId), st=userById(s.studentId);
-      return `<tr><td>${esc(st?st.code:"—")}</td><td>${esc(t.title)}</td><td><b>${s.obtained}/${t.total}</b></td><td>${fmtDate(s.checkedAt)}</td><td>${deleteCountdown(s)}</td><td><button class="btn light" onclick="openMarking('${s.id}')">Recheck</button></td></tr>`;}).join("") || `<tr><td colspan="6">No checked papers yet.</td></tr>`}
-    </table></div>`;
+      return `<tr><td>${esc(st?st.code:"—")}</td><td>${esc(t.title)}</td><td><b>${s.obtained}/${t.total}</b></td><td>${fmtDate(s.checkedAt)}</td><td>${deleteCountdown(s)}</td><td><button class="btn light" onclick="openMarking('${s.id}')">Recheck</button> <button class="btn gold" onclick="toggleChat('${s.id}')">Chat${chatMsgs(s.id).length?` (${chatMsgs(s.id).length})`:""}</button></td></tr>`;}).join("") || `<tr><td colspan="6">No checked papers yet.</td></tr>`}
+    </table></div>
+    ${done.map(s=>`<div id="chatwrap-${s.id}" class="hidden" style="margin:10px 0">${chatHTML(s.id)}</div>`).join("")}`;
   }
   $("#app").innerHTML = nav + body;
   if (MARK) initMarkCanvas();
 }
-window.openMarking = (sid)=>{ MARK = {subId:sid, tool:"pen", color:"#d64545", zoom:100, size:1, palette:false}; render(); };
+window.openMarking = (sid)=>{ MARK = {subId:sid, tool:"pen", color:"#d64545", zoom:100, size:1, palette:false, _markingReady:false}; render(); };
 window.closeMarking = ()=>{ MARK = null; render(); };
 function markingHTML(){
   const s = DB.subs.find(x=>x.id===MARK.subId); if(!s){ MARK=null; return ""; }
@@ -1260,10 +1262,29 @@ function initMarkCanvas(){
 }
 function drawExistingMarking(c){
   const s = DB.subs.find(x=>x.id===MARK.subId);
-  if (!s || !s.marking) return;
+  if (!s || !s.marking){ if (MARK) MARK._markingReady = true; return; }
   const im = new Image();
-  im.onload = ()=>{ c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); };
+  im.onload = ()=>{ c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); if (MARK) MARK._markingReady = true; };
+  im.onerror = ()=>{ if (MARK) MARK._markingReady = true; };
   im.src = s.marking;
+}
+function canvasHasInk(c){
+  try{
+    const ctx = c.getContext("2d");
+    const step = Math.max(1, Math.floor(Math.min(c.width, c.height) / 40));
+    const d = ctx.getImageData(0, 0, c.width, c.height).data;
+    for (let y = 0; y < c.height; y += step)
+      for (let x = 0; x < c.width; x += step)
+        if (d[(y * c.width + x) * 4 + 3] > 0) return true;
+    return false;
+  }catch(e){ return true; }
+}
+function captureMarking(s){
+  const c = $("#markCanvas");
+  if (!c || c.style.display === "none") return true;
+  if (MARK && !MARK._markingReady) return false;
+  if (canvasHasInk(c)){ s.marking = c.toDataURL("image/png"); s._markingDirty = true; }
+  return true;
 }
 function setupMarkDrawing(c){
   markCtx = c.getContext("2d"); markCtx.lineWidth = 4; markCtx.lineCap = "round"; markCtx.strokeStyle = MARK.color; markCtx.fillStyle = MARK.color;
@@ -1283,8 +1304,7 @@ function setupMarkDrawing(c){
 window.clearMarking = ()=>{ const c=$("#markCanvas"); if(c) c.getContext("2d").clearRect(0,0,c.width,c.height); };
 window.saveDraft = ()=>{
   const s = DB.subs.find(x=>x.id===MARK.subId); if(!s) return;
-  const c = $("#markCanvas");
-  if (c && c.style.display !== "none"){ s.marking = c.toDataURL("image/png"); s._markingDirty = true; }
+  if (!captureMarking(s)) return toast("Paper abhi load ho raha hai — 2 second ruk kar dobara Save Draft dabayein, taake tick mehfooz rahein.");
   const qm = {};
   document.querySelectorAll(".qmark").forEach(inp=>{ if(inp.value!=="") qm[inp.dataset.qid]=Math.min(Number(inp.value)||0,Number(inp.dataset.max)); });
   if (Object.keys(qm).length) s.qmarks = Object.assign({}, s.qmarks||{}, qm);
@@ -1313,13 +1333,12 @@ window.submitChecked = async ()=>{
   if (obtained === null || isNaN(obtained)) return toast("Enter obtained marks first.");
   if (obtained < 0 || obtained > t.total) return toast("Marks must be 0–" + t.total + ".");
   const f = $("#mkCheckedFile").files[0];
+  if (!captureMarking(s)) return toast("Paper abhi load ho raha hai — 2 second ruk kar dobara Submit dabayein, taake tick mehfooz rahein.");
   if (f){ const up = await processUpload(f); s.checkedFileName = up.name; s.checkedFileData = up.data; s._checkedDirty = true; }
-  const c = $("#markCanvas");
-  if (c && c.style.display !== "none"){ s.marking = c.toDataURL("image/png"); s._markingDirty = true; }
   if (!f && s.marking){
     try{ toast("Checked paper tayyar ho raha hai…");
       s.checkedFileData = await makeComposite(s); s.checkedFileName = "checked-paper.jpg"; s._checkedDirty = true;
-    }catch(e){ /* composite na bane to marking overlay wala view chalega */ }
+    }catch(e){ toast("Tick samait tasveer nahi ban saki, lekin marking save ho gayi hai — student ko tick paper ke oopar nazar aayenge.", true); }
   }
   s.obtained = obtained; s.qmarks = qmarks; s.recheckApproved=false; s.remarks = $("#mkRemarks").value.trim();
   s.status = "checked"; s.checkedAt = Date.now(); s.checkedBy = ME.id;
