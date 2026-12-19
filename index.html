@@ -532,29 +532,39 @@ window.printTeacherReport=()=>{
 
 window.downloadQuestion = (tid)=>{ const t=testById(tid); if(t) downloadData(t.paperName||"question-paper", t.paperData); };
 window.downloadSolved = (sid)=>{ const x=DB.subs.find(v=>v.id===sid); if(x) downloadData(x.fileName||"solved-paper", x.fileData); };
+async function loadPdfJs(){
+  if (window.pdfjsLib) return;
+  await new Promise((res,rej)=>{ const sc=document.createElement("script");
+    sc.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    sc.onload=res; sc.onerror=rej; document.head.appendChild(sc); });
+  if (!window.pdfjsLib) throw new Error("pdf.js load nahi hua");
+}
+async function makeComposite(s){
+  const holder = document.createElement("div");
+  let W = 1200, totalH = 0; const parts = [];
+  if (/^data:application\/pdf/.test(s.fileData||"")){
+    const r = await renderPdfInto(holder, s.fileData); W = r.W; totalH = r.totalH; parts.push(...r.canvases);
+  } else if (/^data:image\//.test(s.fileData||"")){
+    const im = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=s.fileData; });
+    const pc = document.createElement("canvas"); pc.width = im.naturalWidth; pc.height = im.naturalHeight;
+    pc.getContext("2d").drawImage(im,0,0); W = pc.width; totalH = pc.height; parts.push(pc);
+  }
+  if (!parts.length || !totalH) throw new Error("Paper file abhi load nahi hui. Thodi der baad dobara try karein.");
+  const out = document.createElement("canvas"); out.width = W; out.height = totalH;
+  const ctx = out.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,W,totalH);
+  let y = 0; for (const pc of parts){ ctx.drawImage(pc, 0, y); y += pc.height; }
+  if (s.marking){
+    const mk = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=s.marking; });
+    ctx.drawImage(mk, 0, 0, W, totalH);
+  }
+  return out.toDataURL("image/jpeg", 0.82);
+}
 window.downloadChecked = async (sid)=>{
   const s = DB.subs.find(v=>v.id===sid); if(!s) return;
   if (s.checkedFileData) return downloadData(s.checkedFileName||"checked-paper", s.checkedFileData);
   try{
     toast("Checked paper tayyar ho raha hai…");
-    const holder = document.createElement("div");
-    let W = 1200, totalH = 0; const parts = [];
-    if (/^data:application\/pdf/.test(s.fileData||"")){
-      const r = await renderPdfInto(holder, s.fileData); W = r.W; totalH = r.totalH; parts.push(...r.canvases);
-    } else if (/^data:image\//.test(s.fileData||"")){
-      const im = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=s.fileData; });
-      const pc = document.createElement("canvas"); pc.width = im.naturalWidth; pc.height = im.naturalHeight;
-      pc.getContext("2d").drawImage(im,0,0); W = pc.width; totalH = pc.height; parts.push(pc);
-    }
-    if (!parts.length || !totalH) throw new Error("Paper file abhi load nahi hui. Thodi der baad dobara try karein.");
-    const out = document.createElement("canvas"); out.width = W; out.height = totalH;
-    const ctx = out.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0,0,W,totalH);
-    let y = 0; for (const pc of parts){ ctx.drawImage(pc, 0, y); y += pc.height; }
-    if (s.marking){
-      const mk = await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=rej; i.src=s.marking; });
-      ctx.drawImage(mk, 0, 0, W, totalH);
-    }
-    downloadData("checked-paper.png", out.toDataURL("image/png"));
+    downloadData("checked-paper.jpg", await makeComposite(s));
   }catch(e){ toast("Download nahi ho saka: " + esc(e.message), true); }
 };
 function downloadData(name, dataUrl){
@@ -1306,6 +1316,11 @@ window.submitChecked = async ()=>{
   if (f){ const up = await processUpload(f); s.checkedFileName = up.name; s.checkedFileData = up.data; s._checkedDirty = true; }
   const c = $("#markCanvas");
   if (c && c.style.display !== "none"){ s.marking = c.toDataURL("image/png"); s._markingDirty = true; }
+  if (!f && s.marking){
+    try{ toast("Checked paper tayyar ho raha hai…");
+      s.checkedFileData = await makeComposite(s); s.checkedFileName = "checked-paper.jpg"; s._checkedDirty = true;
+    }catch(e){ /* composite na bane to marking overlay wala view chalega */ }
+  }
   s.obtained = obtained; s.qmarks = qmarks; s.recheckApproved=false; s.remarks = $("#mkRemarks").value.trim();
   s.status = "checked"; s.checkedAt = Date.now(); s.checkedBy = ME.id;
   s.deleteAt = Date.now() + DB.settings.deleteDays*DAY; s.filesDeleted = false;
@@ -1574,11 +1589,14 @@ window.toggleChecked = (sid)=>{ const el=$("#checked-"+sid); if(!el) return;
   const holder = $("#cpages-"+sid);
   if (holder && !holder._done){ holder._done = true;
     const s = DB.subs.find(x=>x.id===sid);
-    renderPdfInto(holder, s.fileData).catch(()=>{ holder.innerHTML = filePreviewHTML(s.fileName, s.fileData, s.marking); });
+    renderPdfInto(holder, s.fileData).catch(async ()=>{
+      try{ const comp = await makeComposite(s); holder.innerHTML = `<img class="page" src="${comp}" alt="checked paper">`; const ov=holder.parentElement.querySelector(".markoverlay"); if(ov) ov.remove(); }
+      catch(e){ holder.innerHTML = (s.marking?`<img class="page" src="${s.marking}" alt="teacher marking"><p class="small" style="padding:8px">Teacher ki marking oopar hai. Paper ke liye Checked Paper Download dabayein.</p>`:"") + filePreviewHTML(s.fileName, s.fileData, ""); const ov=holder.parentElement.querySelector(".markoverlay"); if(ov) ov.remove(); }
+    });
   }
 };
 async function renderPdfInto(holder, dataUrl){
-  if (!window.pdfjsLib) throw new Error("pdf.js load nahi hua");
+  await loadPdfJs();
   pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
   const b64 = (dataUrl||"").split(",")[1] || "";
   const bytes = Uint8Array.from(atob(b64), ch=>ch.charCodeAt(0));
