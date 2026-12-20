@@ -128,6 +128,19 @@ body.dark .announce{background:#1d2c49}
 .trendwrap{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px;box-shadow:var(--shadow)}
 .qrow{display:grid;grid-template-columns:1fr 92px;gap:8px;align-items:center;margin:6px 0}
 .qrow label{margin:0}
+#loader{position:fixed;inset:0;z-index:2000;background:linear-gradient(160deg,#071e40,#0b2a5b 55%,#1266c3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff;transition:opacity .45s}
+#loader.hide{opacity:0;pointer-events:none}
+#loader .ringwrap{position:relative;width:118px;height:118px;display:grid;place-items:center}
+#loader .ring{position:absolute;inset:0;border-radius:50%;border:4px solid rgba(255,255,255,.18);border-top-color:var(--gold);border-right-color:var(--gold);animation:spin 1s linear infinite}
+#loader .ring2{position:absolute;inset:9px;border-radius:50%;border:3px solid transparent;border-bottom-color:rgba(255,255,255,.75);animation:spin 1.7s linear infinite reverse}
+#loader img{width:74px;height:74px;object-fit:cover;border-radius:18px;border:2.5px solid var(--gold);background:#fff}
+#loader .lt{font-size:19px;font-weight:800;letter-spacing:1.6px}
+#loader .ls{font-size:12.5px;color:#ffe9a8;font-weight:600;letter-spacing:.4px;margin-top:-9px}
+#loader .dots{display:flex;gap:6px}
+#loader .dots span{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:bnc 1.1s ease-in-out infinite}
+#loader .dots span:nth-child(2){animation-delay:.15s}#loader .dots span:nth-child(3){animation-delay:.3s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bnc{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-6px);opacity:1}}
 @media print{header,.tabs,.btn,footer{display:none!important}}
 @media(max-width:840px){
  .two{grid-template-columns:1fr}.headright{display:none}
@@ -158,6 +171,12 @@ body.dark .announce{background:#1d2c49}
 </style>
 </head>
 <body>
+<div id="loader" role="status" aria-label="Loading">
+  <div class="ringwrap"><div class="ring"></div><div class="ring2"></div><img src="logo.jpg" alt="Raza Academy"></div>
+  <div class="lt">RAZA ACADEMY</div>
+  <div class="ls">Online Test Portal · Loading, please wait</div>
+  <div class="dots"><span></span><span></span><span></span></div>
+</div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
 <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></symbol>
@@ -191,7 +210,7 @@ body.dark .announce{background:#1d2c49}
 <div id="callBanner"></div><audio id="remoteAudio" autoplay></audio>
   <div id="app"></div>
 </main>
-<footer>RAZA ACADEMY — Online Test Portal · v29<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
+<footer>RAZA ACADEMY — Online Test Portal · v30<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -634,7 +653,13 @@ async function processUploads(files){
 }
 
 /* ---------------- Render root ---------------- */
+function hideLoader(){ const l=document.getElementById("loader"); if(l){ l.classList.add("hide"); setTimeout(()=>l.remove(),520); } }
+function showLoader(){ if(document.getElementById("loader")) return;
+  const d=document.createElement("div"); d.id="loader";
+  d.innerHTML='<div class="ringwrap"><div class="ring"></div><div class="ring2"></div><img src="logo.jpg" alt="Raza Academy"></div><div class="lt">RAZA ACADEMY</div><div class="ls">Loading, please wait</div><div class="dots"><span></span><span></span><span></span></div>';
+  document.body.appendChild(d); }
 function render(){
+  hideLoader();
   setTimeout(()=>{ const a=document.querySelector(".tab.active"); if(a && window.innerWidth<=840) a.scrollIntoView({block:"nearest",inline:"center"}); },60);
   $("#headUser").textContent = ME ? (ME.name + " · " + ME.code) : "Taqwa Colony, Jhang City";
   $("#headSub").textContent = ME ? ({admin:"Admin Portal", teacher:"Teacher Portal", student:"Student Portal"}[ME.role] + (LIVE ? "" : " · DEMO")) : "Contact: 0319-4251205";
@@ -1797,7 +1822,7 @@ async function sbFetch(path, opts){
 }
 async function liveLogin(code, pass){
   try {
-    toast("Logging in…");
+    showLoader();
     const email = code.trim().toLowerCase() + "@raza-academy.local";
     const tok = await sbFetch("/auth/v1/token?grant_type=password", {method:"POST", body:{email, password:pass}});
     SESSION = tok; localStorage.setItem("raza-live-session", JSON.stringify(tok));
@@ -1806,7 +1831,7 @@ async function liveLogin(code, pass){
     if (!me) throw new Error("Profile not found. Contact admin.");
     if (me.status !== "active") throw new Error("Account is " + me.status + ". Contact academy.");
     ME = me; VIEW = "home"; render(); toast("Welcome, " + esc(me.name) + "!");
-  } catch(e){ toast("Login failed: " + esc(e.message)); }
+  } catch(e){ hideLoader(); toast("Login failed: " + esc(e.message)); }
 }
 async function loadLive(){
   const [profiles, classes, subjects, tsubs, tests, subs, settings, auditRows, tquestions, qmarks, announcements, msgRows, contactRows] = await Promise.all([
