@@ -137,16 +137,19 @@ body.dark .announce{background:#1d2c49}
  .grid{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
  .num{font-size:22px}.card{padding:11px 12px}
  .loginbox{margin:10px auto}
- table{min-width:480px;font-size:12.8px}
- th,td{padding:8px 8px}
- .heat{min-width:52px}
+ table{min-width:0;width:100%;font-size:12.3px}
+ th,td{padding:7px 6px;word-break:break-word}
+ .heat{min-width:42px;padding:6px 3px}
+ .badge{white-space:normal}
+ .btn{padding:7px 9px;font-size:12.3px}
  .card{overflow:hidden}
  .btn{max-width:100%;white-space:normal;text-align:center}
  .msg{max-width:92%}
  .chatrow{flex-wrap:wrap}.chatrow input{flex:1 1 140px;min-width:0}
  /* Bottom navigation — app feel */
- .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1.5px solid var(--line);box-shadow:0 -4px 18px rgba(11,42,91,.14);margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));flex-wrap:nowrap;justify-content:space-around}
- .tab{flex:1;border:0;background:transparent;flex-direction:column;gap:2px;padding:5px 2px;min-height:48px;font-size:10.5px;border-radius:11px;color:var(--muted)}
+ .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1.5px solid var(--line);box-shadow:0 -4px 18px rgba(11,42,91,.14);margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .tabs::-webkit-scrollbar{display:none}
+ .tab{flex:0 0 auto;min-width:62px;border:0;background:transparent;flex-direction:column;gap:2px;padding:5px 2px;min-height:48px;font-size:10.5px;border-radius:11px;color:var(--muted)}
  .tab .ic{width:20px;height:20px}
  .tab.active{background:#e8f0fa;color:var(--navy);border:0}
  body.dark .tab.active{background:#24365a;color:#fff}
@@ -188,7 +191,7 @@ body.dark .announce{background:#1d2c49}
 <div id="callBanner"></div><audio id="remoteAudio" autoplay></audio>
   <div id="app"></div>
 </main>
-<footer>RAZA ACADEMY — Online Test Portal · v26<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
+<footer>RAZA ACADEMY — Online Test Portal · v27<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -632,6 +635,7 @@ async function processUploads(files){
 
 /* ---------------- Render root ---------------- */
 function render(){
+  setTimeout(()=>{ const a=document.querySelector(".tab.active"); if(a && window.innerWidth<=840) a.scrollIntoView({block:"nearest",inline:"center"}); },60);
   $("#headUser").textContent = ME ? (ME.name + " · " + ME.code) : "Taqwa Colony, Jhang City";
   $("#headSub").textContent = ME ? ({admin:"Admin Portal", teacher:"Teacher Portal", student:"Student Portal"}[ME.role] + (LIVE ? "" : " · DEMO")) : "Contact: 0319-4251205";
   if (!ME) return renderLogin();
