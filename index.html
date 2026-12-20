@@ -10,7 +10,7 @@
 <style>
 :root{--navy:#0b2a5b;--blue:#1266c3;--gold:#d4a017;--green:#159947;--red:#d64545;--bg:#f4f6fb;--card:#fff;--muted:#68778d;--line:#e1e8f2;--ink:#16233c;--head:linear-gradient(120deg,#071e40,#0b2a5b 60%,#1266c3);--shadow:0 3px 12px rgba(11,42,91,.08)}
 body.dark{--bg:#0e1626;--card:#17233a;--muted:#9fb0c7;--line:#2a3a57;--ink:#e8eef8;--head:linear-gradient(120deg,#050d1d,#0a1c3d 60%,#0e3a75);--shadow:0 3px 12px rgba(0,0,0,.4)}
-*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%;overflow-x:hidden}body{overflow-x:hidden;max-width:100vw}img,video,audio,iframe{max-width:100%}
 body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;font-size:14.5px}
 .ic{width:17px;height:17px;flex:0 0 auto;vertical-align:-3px}
 header{background:var(--head);color:#fff;padding:8px 14px;display:flex;gap:10px;align-items:center;position:sticky;top:0;z-index:30;box-shadow:0 3px 14px rgba(7,30,64,.3);border-bottom:2px solid var(--gold);min-height:56px}
@@ -137,7 +137,13 @@ body.dark .announce{background:#1d2c49}
  .grid{grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
  .num{font-size:22px}.card{padding:11px 12px}
  .loginbox{margin:10px auto}
- table{min-width:540px}
+ table{min-width:480px;font-size:12.8px}
+ th,td{padding:8px 8px}
+ .heat{min-width:52px}
+ .card{overflow:hidden}
+ .btn{max-width:100%;white-space:normal;text-align:center}
+ .msg{max-width:92%}
+ .chatrow{flex-wrap:wrap}.chatrow input{flex:1 1 140px;min-width:0}
  /* Bottom navigation — app feel */
  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--card);border-top:1.5px solid var(--line);box-shadow:0 -4px 18px rgba(11,42,91,.14);margin:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom));flex-wrap:nowrap;justify-content:space-around}
  .tab{flex:1;border:0;background:transparent;flex-direction:column;gap:2px;padding:5px 2px;min-height:48px;font-size:10.5px;border-radius:11px;color:var(--muted)}
@@ -182,7 +188,7 @@ body.dark .announce{background:#1d2c49}
 <div id="callBanner"></div><audio id="remoteAudio" autoplay></audio>
   <div id="app"></div>
 </main>
-<footer>RAZA ACADEMY — Online Test Portal · v25<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
+<footer>RAZA ACADEMY — Online Test Portal · v26<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="config.js"></script>
 <script>
