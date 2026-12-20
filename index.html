@@ -212,7 +212,7 @@ body.dark .announce{background:#1d2c49}
 <div id="callBanner"></div><audio id="remoteAudio" autoplay></audio>
   <div id="app"></div>
 </main>
-<footer>RAZA ACADEMY — Online Test Portal · v34<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
+<footer>RAZA ACADEMY — Online Test Portal · v35<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -1048,13 +1048,30 @@ window.addUser = ()=>{
     subjects: role==="teacher" ? $("#nuSubjects").value.split(",").map(x=>x.trim()).filter(Boolean) : []});
   audit("Added " + role + ": " + code); persist(); render(); toast(esc(code) + " added.");
 };
+window.askInput = (title, value, placeholder)=> new Promise(resolve=>{
+  const ov=document.createElement("div");
+  ov.style.cssText="position:fixed;inset:0;z-index:1800;background:rgba(7,30,64,.55);display:flex;align-items:center;justify-content:center;padding:18px";
+  ov.innerHTML=`<div class="card" style="width:100%;max-width:380px;margin:0">
+    <h3>${esc(title)}</h3>
+    <input id="askIn" value="${esc(value||"")}" placeholder="${esc(placeholder||"")}" style="margin:6px 0 12px">
+    <div style="display:flex;gap:8px">
+      <button class="btn green" id="askOk" style="flex:1;padding:12px">Save</button>
+      <button class="btn light" id="askCancel" style="flex:1;padding:12px">Cancel</button>
+    </div></div>`;
+  document.body.appendChild(ov);
+  const inp=ov.querySelector("#askIn"); setTimeout(()=>{ inp.focus(); inp.select(); },80);
+  const done=v=>{ ov.remove(); resolve(v); };
+  ov.querySelector("#askOk").onclick=()=>done(inp.value);
+  ov.querySelector("#askCancel").onclick=()=>done(null);
+  inp.addEventListener("keydown",e=>{ if(e.key==="Enter") done(inp.value); });
+});
 window.togglePass = (id)=>{ const u=userById(id); const el=document.getElementById("pw-"+id); if(!u||!el) return;
   const pw=u.passwordNote||u.password||""; el.textContent = el.textContent==="••••••" ? pw : "••••••"; };
 window.copyPass = async (id)=>{ const u=userById(id); if(!u) return; const pw=u.passwordNote||u.password||"";
   try{ await navigator.clipboard.writeText("Code: "+u.code+"  Password: "+pw); toast("Copy ho gaya — ab WhatsApp par paste karke bhej dein."); }
   catch(e){ toast("Code: "+u.code+"  Password: "+pw); } };
 window.setPassNote = async (id)=>{ const u=userById(id); if(!u) return;
-  const pw = prompt(u.name+" ("+u.code+") ka password likhein jo aap ne rakha tha:", u.passwordNote||u.password||"");
+  const pw = await askInput(u.name+" ("+u.code+") ka password likhein", u.passwordNote||u.password||"", "Password");
   if(pw===null) return; const val=pw.trim(); if(!val){ toast("Password khali nahi ho sakta."); return; }
   u.passwordNote=val;
   if(LIVE && !DEMO_VIEW){ try{ await sbFetch("/rest/v1/private_contacts?on_conflict=profile_id",{method:"POST",
@@ -1063,7 +1080,7 @@ window.setPassNote = async (id)=>{ const u=userById(id); if(!u) return;
     catch(e){ toast("Save nahi hua: "+e.message+" — Supabase mein password wala chota code (file 9) chalana baaki hai.",16000); return; } }
   save(); audit("Password note saved for "+u.code); toast(u.code+" ka password save ho gaya. Sirf aap ko nazar aayega."); render(); };
 window.setWhatsApp = async (id)=>{ const u=userById(id); if(!u) return;
-  const num = prompt(u.name+" ("+u.code+") ka WhatsApp number likhein (maslan 0319-4251205):", u.whatsapp||"");
+  const num = await askInput(u.name+" ("+u.code+") ka WhatsApp number", u.whatsapp||"", "0319-4251205");
   if(num===null) return; const val=num.trim(); if(!val){ toast("Number khali nahi ho sakta."); return; }
   u.whatsapp=val;
   if(LIVE && !DEMO_VIEW){ try{ await sbFetch("/rest/v1/private_contacts?on_conflict=profile_id",{method:"POST",
@@ -1074,10 +1091,10 @@ window.setWhatsApp = async (id)=>{ const u=userById(id); if(!u) return;
 window.openWhatsApp = (id)=>{ const u=userById(id); if(!u||!u.whatsapp) return;
   let d=u.whatsapp.replace(/[^0-9]/g,""); if(d.startsWith("0")) d="92"+d.slice(1);
   window.open("https://wa.me/"+d,"_blank"); };
-window.editUser = (id)=>{ const u=userById(id); if(!u) return;
-  const name = prompt("Name:", u.name); if(name===null) return; u.name = name.trim()||u.name;
-  if(u.role==="teacher"){ const s = prompt("Subjects (comma se alag):", u.subjects.join(", ")); if(s!==null) u.subjects = s.split(",").map(x=>x.trim()).filter(Boolean); }
-  if (!LIVE){ const p = prompt("New password (blank = keep):", ""); if(p) u.password = p; }
+window.editUser = async (id)=>{ const u=userById(id); if(!u) return;
+  const name = await askInput("Name", u.name, "Full name"); if(name===null) return; u.name = name.trim()||u.name;
+  if(u.role==="teacher"){ const s = await askInput("Subjects (comma se alag)", u.subjects.join(", "), "Mathematics, Physics"); if(s!==null) u.subjects = s.split(",").map(x=>x.trim()).filter(Boolean); }
+  if (!LIVE){ const p = await askInput("New password (blank = keep)", "", "Password"); if(p) u.password = p; }
   audit("Edited user: " + u.code); persist(); render(); };
 window.setStatus = (id, status)=>{ const u=userById(id); if(!u) return; u.status=status;
   audit(u.code + " set " + status); persist(); render(); toast(esc(u.code) + " is now " + status + "."); };
@@ -1376,11 +1393,11 @@ function setupMarkDrawing(c){
   markCtx = c.getContext("2d"); markCtx.lineWidth = 4; markCtx.lineCap = "round"; markCtx.strokeStyle = MARK.color; markCtx.fillStyle = MARK.color;
   const styleCtx = ()=>{ markCtx.lineWidth = Math.max(3, c.width/260) * (MARK.size||1); markCtx.lineCap = "round"; markCtx.strokeStyle = MARK.color; markCtx.fillStyle = MARK.color; };
   const pos = (e)=>{ const r = c.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*c.width, y:(e.clientY-r.top)/r.height*c.height}; };
-  c.onpointerdown = (e)=>{ styleCtx(); const p = pos(e);
+  c.onpointerdown = async (e)=>{ styleCtx(); const p = pos(e);
     if (MARK.tool === "tick" || MARK.tool === "cross"){
       const fs = Math.max(36, c.width/16); markCtx.font = "bold " + fs + "px Arial"; markCtx.fillText(MARK.tool==="tick" ? "✓" : "✗", p.x-fs/3, p.y+fs/3); return;
     }
-    if (MARK.tool === "text"){ const txt = prompt("Comment:"); if(txt){ markCtx.font="bold " + Math.max(22, c.width/30) + "px Arial"; markCtx.fillText(txt, p.x, p.y); } return; }
+    if (MARK.tool === "text"){ const txt = await askInput("Comment likhein", "", "Comment"); if(txt){ markCtx.font="bold " + Math.max(22, c.width/30) + "px Arial"; markCtx.fillText(txt, p.x, p.y); } return; }
     drawing = true; markCtx.beginPath(); markCtx.moveTo(p.x, p.y); c.setPointerCapture(e.pointerId);
   };
   c.onpointermove = (e)=>{ if(!drawing) return; const p = pos(e); markCtx.lineTo(p.x, p.y); markCtx.stroke(); };
@@ -1729,7 +1746,7 @@ function renderStudent(){
 }
 window.requestRecheck=async (sid)=>{
   const x=DB.subs.find(v=>v.id===sid); if(!x) return;
-  const reason=prompt("Recheck reason (admin will review; no direct teacher contact):");
+  const reason=await askInput("Recheck ki wajah likhein (admin dekhega)", "", "Reason");
   if(!reason) return;
   x.recheck={status:"requested",reason:reason.trim(),requestedAt:Date.now()};
   audit("Student "+ME.code+" requested recheck: "+sid);
