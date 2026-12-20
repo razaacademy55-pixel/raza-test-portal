@@ -212,7 +212,7 @@ body.dark .announce{background:#1d2c49}
 <div id="callBanner"></div><audio id="remoteAudio" autoplay></audio>
   <div id="app"></div>
 </main>
-<footer>RAZA ACADEMY — Online Test Portal · v33<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
+<footer>RAZA ACADEMY — Online Test Portal · v34<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -1059,7 +1059,7 @@ window.setPassNote = async (id)=>{ const u=userById(id); if(!u) return;
   u.passwordNote=val;
   if(LIVE && !DEMO_VIEW){ try{ await sbFetch("/rest/v1/private_contacts?on_conflict=profile_id",{method:"POST",
       headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
-      body:JSON.stringify({profile_id:id,password_note:val})}); }
+      body:{profile_id:id,password_note:val}}); }
     catch(e){ toast("Save nahi hua: "+e.message+" — Supabase mein password wala chota code (file 9) chalana baaki hai.",16000); return; } }
   save(); audit("Password note saved for "+u.code); toast(u.code+" ka password save ho gaya. Sirf aap ko nazar aayega."); render(); };
 window.setWhatsApp = async (id)=>{ const u=userById(id); if(!u) return;
@@ -1068,7 +1068,7 @@ window.setWhatsApp = async (id)=>{ const u=userById(id); if(!u) return;
   u.whatsapp=val;
   if(LIVE && !DEMO_VIEW){ try{ await sbFetch("/rest/v1/private_contacts?on_conflict=profile_id",{method:"POST",
       headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
-      body:JSON.stringify({profile_id:id,whatsapp:val})}); }
+      body:{profile_id:id,whatsapp:val}}); }
     catch(e){ toast("Save nahi hua: "+e.message,16000); return; } }
   save(); audit("WhatsApp number saved for "+u.code); toast(u.code+" ka WhatsApp number save ho gaya."); render(); };
 window.openWhatsApp = (id)=>{ const u=userById(id); if(!u||!u.whatsapp) return;
