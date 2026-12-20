@@ -210,7 +210,7 @@ body.dark .announce{background:#1d2c49}
 <div id="callBanner"></div><audio id="remoteAudio" autoplay></audio>
   <div id="app"></div>
 </main>
-<footer>RAZA ACADEMY — Online Test Portal · v31<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
+<footer>RAZA ACADEMY — Online Test Portal · v32<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -223,6 +223,7 @@ body.dark .announce{background:#1d2c49}
    ================================================================ */
 const CFG = window.RAZA_CONFIG || {};
 const LIVE = !!(CFG.SUPABASE_URL && CFG.SUPABASE_ANON_KEY);
+let DEMO_VIEW = false; // demo dikhane ke liye — asal data ko haath nahi lagta
 const $ = (s, el) => (el || document).querySelector(s);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const uid = (p) => LIVE && crypto.randomUUID ? crypto.randomUUID() : p + "-" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
@@ -335,7 +336,7 @@ function saveDemo(){
   catch(e){ toast("Browser storage full — large demo files not saved."); }
 }
 function audit(action){ DB.audit.unshift({id:uid("a"), at:Date.now(), actor: ME ? ME.code : "system", action}); DB.audit = DB.audit.slice(0,300); }
-function persist(){ if (LIVE) { syncLive().then(()=>{ if (window._driveWarn){ toast(window._driveWarn, true); window._driveWarn = ""; } })
+function persist(){ if (DEMO_VIEW) { saveDemo(); return; } if (LIVE) { syncLive().then(()=>{ if (window._driveWarn){ toast(window._driveWarn, true); window._driveWarn = ""; } })
   .catch(err=>toast("Live save error: " + esc(err.message), true)); } else saveDemo(); }
 
 /* Auto-delete sweep: checked paper ki muddat guzar jaye to sirf files delete,
@@ -662,7 +663,7 @@ function render(){
   hideLoader();
   setTimeout(()=>{ const a=document.querySelector(".tab.active"); if(a && window.innerWidth<=840) a.scrollIntoView({block:"nearest",inline:"center"}); },60);
   $("#headUser").textContent = ME ? (ME.name + " · " + ME.code) : "Taqwa Colony, Jhang City";
-  $("#headSub").textContent = ME ? ({admin:"Admin Portal", teacher:"Teacher Portal", student:"Student Portal"}[ME.role] + (LIVE ? "" : " · DEMO")) : "Contact: 0319-4251205";
+  $("#headSub").textContent = ME ? ({admin:"Admin Portal", teacher:"Teacher Portal", student:"Student Portal"}[ME.role] + ((LIVE && !DEMO_VIEW) ? "" : " · DEMO")) : "Contact: 0319-4251205";
   if (!ME) return renderLogin();
   autoDeleteSweep();
   if (ME.role === "admin") renderAdmin();
@@ -716,7 +717,7 @@ function enhanceCollapsible(){
   });
   bellCount();
 }
-window.logout = ()=>{ ME = null; VIEW = "home"; if (LIVE) localStorage.removeItem("raza-live-session"); render(); };
+window.logout = ()=>{ if (DEMO_VIEW){ location.reload(); return; } ME = null; VIEW = "home"; if (LIVE) localStorage.removeItem("raza-live-session"); render(); };
 
 function renderLogin(){
   $("#app").innerHTML = `
@@ -731,17 +732,19 @@ function renderLogin(){
     <label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Password">
     <div style="margin-top:15px"><button type="submit" class="btn green" style="width:100%;padding:14px;font-size:16px">Login</button></div>
     </form>
-    ${LIVE ? "" : `
-    <div class="privacy"><b>Demo login</b> — one tap:</div>
+    <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px">
+    <p class="small" style="margin:0 0 8px"><b>App dekhna hai?</b> Demo mein sample data hai — asal data aur password bilkul mehfooz rehte hain.</p>
     <div class="demo-btns">
-      <button class="btn" onclick="demoLogin('admin','admin123')">Admin Demo · admin / admin123</button>
-      <button class="btn gold" onclick="demoLogin('T-04','teacher123')">Teacher Demo · T-04 / teacher123</button>
-      <button class="btn green" onclick="demoLogin('RA-9B-014','student123')">Student Demo · RA-9B-014 / student123</button>
-    </div>
-    <p class="small"><button class="btn light" onclick="resetDemo()">Reset demo data</button></p>`}
+      <button class="btn" onclick="enterDemo('admin')">Admin Demo Dekhein</button>
+      <button class="btn gold" onclick="enterDemo('T-04')">Teacher Demo Dekhein</button>
+      <button class="btn green" onclick="enterDemo('RA-9B-014')">Student Demo Dekhein</button>
+    </div></div>
   </div>`;
 }
 window.resetDemo = ()=>{ localStorage.removeItem(LS_KEY); loadDemo(); toast("Demo data reset."); render(); };
+window.enterDemo = (code)=>{ DEMO_VIEW = true; loadDemo();
+  ME = DB.users.find(u=>u.code===code) || DB.users[0]; VIEW = "home"; render();
+  toast("Ye DEMO hai — sample data. Asal data mehfooz hai. Bahir nikalne ke liye Logout dabayein.", 9000); };
 window.demoLogin = (code, pass)=>{ $("#loginCode").value = code; $("#loginPass").value = pass; doLogin(); };
 window.doLogin = async ()=>{
   const code = $("#loginCode").value.trim(), pass = $("#loginPass").value;
@@ -1052,7 +1055,7 @@ window.setPassNote = async (id)=>{ const u=userById(id); if(!u) return;
   const pw = prompt(u.name+" ("+u.code+") ka password likhein jo aap ne rakha tha:", u.passwordNote||u.password||"");
   if(pw===null) return; const val=pw.trim(); if(!val){ toast("Password khali nahi ho sakta."); return; }
   u.passwordNote=val;
-  if(LIVE){ try{ await sbFetch("/rest/v1/private_contacts?on_conflict=profile_id",{method:"POST",
+  if(LIVE && !DEMO_VIEW){ try{ await sbFetch("/rest/v1/private_contacts?on_conflict=profile_id",{method:"POST",
       headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
       body:JSON.stringify({profile_id:id,password_note:val})}); }
     catch(e){ toast("Save nahi hua: "+e.message+" — Supabase mein password wala chota code (file 9) chalana baaki hai.",16000); return; } }
@@ -1061,7 +1064,7 @@ window.setWhatsApp = async (id)=>{ const u=userById(id); if(!u) return;
   const num = prompt(u.name+" ("+u.code+") ka WhatsApp number likhein (maslan 0319-4251205):", u.whatsapp||"");
   if(num===null) return; const val=num.trim(); if(!val){ toast("Number khali nahi ho sakta."); return; }
   u.whatsapp=val;
-  if(LIVE){ try{ await sbFetch("/rest/v1/private_contacts?on_conflict=profile_id",{method:"POST",
+  if(LIVE && !DEMO_VIEW){ try{ await sbFetch("/rest/v1/private_contacts?on_conflict=profile_id",{method:"POST",
       headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
       body:JSON.stringify({profile_id:id,whatsapp:val})}); }
     catch(e){ toast("Save nahi hua: "+e.message,16000); return; } }
