@@ -191,7 +191,7 @@ body.dark .announce{background:#1d2c49}
 <div id="callBanner"></div><audio id="remoteAudio" autoplay></audio>
   <div id="app"></div>
 </main>
-<footer>RAZA ACADEMY — Online Test Portal · v27<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
+<footer>RAZA ACADEMY — Online Test Portal · v28<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -813,8 +813,15 @@ function renderAdmin(){
       <div id="chatwrap-${s.id}" class="hidden" style="margin-top:10px">${chatHTML(s.id)}</div></div>`;}).join("") || `<p class="small">Abhi koi chat nahi.</p>`}`;
   }
   else if (VIEW === "people"){
+    const passCell = u => { const pw = u.passwordNote || u.password || "";
+      return pw ? `<span id="pw-${u.id}">••••••</span>
+        <button class="btn light" onclick="togglePass('${u.id}')">Show</button>
+        <button class="btn light" onclick="copyPass('${u.id}')">Copy</button>
+        <button class="btn light" onclick="setPassNote('${u.id}')">Change</button>`
+      : `<span class="small">Not saved</span> <button class="btn gold" onclick="setPassNote('${u.id}')">Save Password</button>`; };
     const row = u => `<tr><td><b>${esc(u.code)}</b></td><td>${esc(u.name)}</td>
       <td>${u.role==="student" ? esc(className(u.classId)) : esc(u.subjects.join(", "))}</td>
+      <td>${passCell(u)}</td>
       <td><span class="badge ${u.status==="active"?"ok":u.status==="blocked"?"late":"grey"}">${esc(u.status)}</span></td>
       <td>
         <button class="btn light" onclick="editUser('${u.id}')">Edit</button>
@@ -849,11 +856,17 @@ function renderAdmin(){
       <div style="margin-top:10px"><button class="btn green" onclick="bulkImport()">Import</button></div>
       <div id="bulkResult"></div>
     </div>
-    <h2>Students</h2>${searchBox("Search students…")}
-    <div class="tablewrap"><table><tr><th>Code</th><th>Naam</th><th>Class</th><th>Status</th><th>Action</th></tr>
+    <div class="grid">
+      <div class="card"><div class="num">${DB.users.filter(u=>u.role==="student").length}</div><div class="label">Student Accounts</div></div>
+      <div class="card"><div class="num">${DB.users.filter(u=>u.role==="teacher").length}</div><div class="label">Teacher Accounts</div></div>
+      <div class="card"><div class="num">${DB.users.length}</div><div class="label">Total Accounts</div></div>
+    </div>
+    <p class="small">Password sirf aap (admin) ko nazar aata hai. Student/teacher bhool jaye to yahan se Show karke bata dein ya Copy karke bhej dein.</p>
+    <h2>Students (${DB.users.filter(u=>u.role==="student").length})</h2>${searchBox("Search students…")}
+    <div class="tablewrap"><table><tr><th>Code</th><th>Naam</th><th>Class</th><th>Password</th><th>Status</th><th>Action</th></tr>
     ${DB.users.filter(u=>u.role==="student").map(row).join("")}</table></div>
-    <h2>Teachers</h2>${searchBox("Search teachers…")}
-    <div class="tablewrap"><table><tr><th>Code</th><th>Naam</th><th>Subjects</th><th>Status</th><th>Action</th></tr>
+    <h2>Teachers (${DB.users.filter(u=>u.role==="teacher").length})</h2>${searchBox("Search teachers…")}
+    <div class="tablewrap"><table><tr><th>Code</th><th>Naam</th><th>Subjects</th><th>Password</th><th>Status</th><th>Action</th></tr>
     ${DB.users.filter(u=>u.role==="teacher").map(row).join("")}</table></div>`;
   }
   else if (VIEW === "progress" || VIEW === "analytics"){
@@ -997,6 +1010,20 @@ window.addUser = ()=>{
     subjects: role==="teacher" ? $("#nuSubjects").value.split(",").map(x=>x.trim()).filter(Boolean) : []});
   audit("Added " + role + ": " + code); persist(); render(); toast(esc(code) + " added.");
 };
+window.togglePass = (id)=>{ const u=userById(id); const el=document.getElementById("pw-"+id); if(!u||!el) return;
+  const pw=u.passwordNote||u.password||""; el.textContent = el.textContent==="••••••" ? pw : "••••••"; };
+window.copyPass = async (id)=>{ const u=userById(id); if(!u) return; const pw=u.passwordNote||u.password||"";
+  try{ await navigator.clipboard.writeText("Code: "+u.code+"  Password: "+pw); toast("Copy ho gaya — ab WhatsApp par paste karke bhej dein."); }
+  catch(e){ toast("Code: "+u.code+"  Password: "+pw); } };
+window.setPassNote = async (id)=>{ const u=userById(id); if(!u) return;
+  const pw = prompt(u.name+" ("+u.code+") ka password likhein jo aap ne rakha tha:", u.passwordNote||u.password||"");
+  if(pw===null) return; const val=pw.trim(); if(!val){ toast("Password khali nahi ho sakta."); return; }
+  u.passwordNote=val;
+  if(LIVE){ try{ await sbFetch("/rest/v1/private_contacts?on_conflict=profile_id",{method:"POST",
+      headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify({profile_id:id,password_note:val})}); }
+    catch(e){ toast("Save nahi hua: "+e.message+" — Supabase mein password wala chota code (file 9) chalana baaki hai.",16000); return; } }
+  save(); audit("Password note saved for "+u.code); toast(u.code+" ka password save ho gaya. Sirf aap ko nazar aayega."); render(); };
 window.editUser = (id)=>{ const u=userById(id); if(!u) return;
   const name = prompt("Name:", u.name); if(name===null) return; u.name = name.trim()||u.name;
   if(u.role==="teacher"){ const s = prompt("Subjects (comma se alag):", u.subjects.join(", ")); if(s!==null) u.subjects = s.split(",").map(x=>x.trim()).filter(Boolean); }
@@ -1762,14 +1789,15 @@ async function liveLogin(code, pass){
   } catch(e){ toast("Login failed: " + esc(e.message)); }
 }
 async function loadLive(){
-  const [profiles, classes, subjects, tsubs, tests, subs, settings, auditRows, tquestions, qmarks, announcements, msgRows] = await Promise.all([
+  const [profiles, classes, subjects, tsubs, tests, subs, settings, auditRows, tquestions, qmarks, announcements, msgRows, contactRows] = await Promise.all([
     sbFetch("/rest/v1/profiles?select=*"), sbFetch("/rest/v1/classes?select=*"),
     sbFetch("/rest/v1/subjects?select=*"), sbFetch("/rest/v1/teacher_subjects?select=*"),
     sbFetch("/rest/v1/tests?select=*&order=created_at.desc"), sbFetch("/rest/v1/submissions?select=*"),
     sbFetch("/rest/v1/settings?select=*"), sbFetch("/rest/v1/audit_log?select=*&order=at.desc&limit=200"),
     sbFetch("/rest/v1/test_questions?select=*&order=sort_order"), sbFetch("/rest/v1/submission_question_marks?select=*"),
     sbFetch("/rest/v1/announcements?select=*&order=at.desc&limit=50"),
-    sbFetch("/rest/v1/messages?select=*&order=at.asc&limit=1500").catch(()=>[])
+    sbFetch("/rest/v1/messages?select=*&order=at.asc&limit=1500").catch(()=>[]),
+    sbFetch("/rest/v1/private_contacts?select=*").catch(()=>[])
   ]);
   DB = {
     demo:false,
@@ -1780,7 +1808,7 @@ async function loadLive(){
     announcements: announcements.map(a=>({id:a.id,title:a.title,body:a.body,audience:a.audience,at:+new Date(a.at),by:a.by_code||""})),
     classes: classes.map(c=>({id:c.id, name:c.name})),
     subjects: subjects.map(s=>({id:s.id, name:s.name})),
-    users: profiles.map(p=>({id:p.id, role:p.role, name:p.display_name, code:p.code, password:"", status:p.status,
+    users: profiles.map(p=>({id:p.id, role:p.role, name:p.display_name, code:p.code, password:"", passwordNote:((contactRows||[]).find(c=>c.profile_id===p.id)||{}).password_note||"", status:p.status,
       classId:p.class_id||"", subjects: tsubs.filter(x=>x.teacher_id===p.id).map(x=>x.subject)})),
     tests: tests.map(t=>({id:t.id, title:t.title, classId:t.class_id, subject:t.subject, teacherId:t.teacher_id,
       date:+new Date(t.test_date||t.created_at), deadline:+new Date(t.deadline), total:t.total_marks, instructions:t.instructions||"",
