@@ -138,7 +138,7 @@ body.dark .announce{background:#1d2c49}
  .num{font-size:22px}.card{padding:11px 12px}
  .loginbox{margin:10px auto}
  table{min-width:0;width:100%;font-size:12.3px}
- th,td{padding:7px 6px;word-break:break-word}
+ th,td{padding:7px 6px;overflow-wrap:break-word}
  .heat{min-width:42px;padding:6px 3px}
  .badge{white-space:normal}
  .btn{padding:7px 9px;font-size:12.3px}
@@ -191,7 +191,7 @@ body.dark .announce{background:#1d2c49}
 <div id="callBanner"></div><audio id="remoteAudio" autoplay></audio>
   <div id="app"></div>
 </main>
-<footer>RAZA ACADEMY — Online Test Portal · v28<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
+<footer>RAZA ACADEMY — Online Test Portal · v29<br>Taqwa Colony, Jhang City · 0319-4251205</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="config.js"></script>
 <script>
@@ -814,20 +814,30 @@ function renderAdmin(){
   }
   else if (VIEW === "people"){
     const passCell = u => { const pw = u.passwordNote || u.password || "";
-      return pw ? `<span id="pw-${u.id}">••••••</span>
+      return pw ? `<span id="pw-${u.id}" style="font-weight:700">••••••</span>
         <button class="btn light" onclick="togglePass('${u.id}')">Show</button>
         <button class="btn light" onclick="copyPass('${u.id}')">Copy</button>
         <button class="btn light" onclick="setPassNote('${u.id}')">Change</button>`
       : `<span class="small">Not saved</span> <button class="btn gold" onclick="setPassNote('${u.id}')">Save Password</button>`; };
-    const row = u => `<tr><td><b>${esc(u.code)}</b></td><td>${esc(u.name)}</td>
-      <td>${u.role==="student" ? esc(className(u.classId)) : esc(u.subjects.join(", "))}</td>
-      <td>${passCell(u)}</td>
-      <td><span class="badge ${u.status==="active"?"ok":u.status==="blocked"?"late":"grey"}">${esc(u.status)}</span></td>
-      <td>
+    const waCell = u => u.whatsapp
+      ? `<button class="btn green" onclick="openWhatsApp('${u.id}')">WhatsApp</button>
+         <span class="small">${esc(u.whatsapp)}</span>
+         <button class="btn light" onclick="setWhatsApp('${u.id}')">Change</button>`
+      : `<span class="small">No number</span> <button class="btn gold" onclick="setWhatsApp('${u.id}')">Add WhatsApp Number</button>`;
+    const row = u => `<div class="card" style="margin-bottom:9px;padding:11px 13px">
+      <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+        <b style="font-size:15px">${esc(u.name)}</b>
+        <span class="badge info">${esc(u.code)}</span>
+        <span class="badge ${u.status==="active"?"ok":u.status==="blocked"?"late":"grey"}">${esc(u.status)}</span>
+      </div>
+      <p class="small" style="margin:4px 0 8px">${u.role==="student" ? "Class: "+esc(className(u.classId)) : "Subjects: "+esc(u.subjects.join(", ")||"—")}</p>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px"><span class="small" style="font-weight:700">Password:</span> ${passCell(u)}</div>
+      <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:6px"><span class="small" style="font-weight:700">Contact:</span> ${waCell(u)}</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap">
         <button class="btn light" onclick="editUser('${u.id}')">Edit</button>
         ${u.status!=="blocked" ? `<button class="btn red" onclick="setStatus('${u.id}','blocked')">Block</button>` : `<button class="btn green" onclick="setStatus('${u.id}','active')">Unblock</button>`}
         ${u.status==="active" ? `<button class="btn gold" onclick="setStatus('${u.id}','inactive')">Inactive</button>` : u.status==="inactive" ? `<button class="btn green" onclick="setStatus('${u.id}','active')">Active</button>` : ""}
-      </td></tr>`;
+      </div></div>`;
     body = `
     <div class="two">
       <div class="card"><h3>Add Student / Teacher</h3>
@@ -863,11 +873,9 @@ function renderAdmin(){
     </div>
     <p class="small">Password sirf aap (admin) ko nazar aata hai. Student/teacher bhool jaye to yahan se Show karke bata dein ya Copy karke bhej dein.</p>
     <h2>Students (${DB.users.filter(u=>u.role==="student").length})</h2>${searchBox("Search students…")}
-    <div class="tablewrap"><table><tr><th>Code</th><th>Naam</th><th>Class</th><th>Password</th><th>Status</th><th>Action</th></tr>
-    ${DB.users.filter(u=>u.role==="student").map(row).join("")}</table></div>
+    ${DB.users.filter(u=>u.role==="student").map(row).join("")}
     <h2>Teachers (${DB.users.filter(u=>u.role==="teacher").length})</h2>${searchBox("Search teachers…")}
-    <div class="tablewrap"><table><tr><th>Code</th><th>Naam</th><th>Subjects</th><th>Password</th><th>Status</th><th>Action</th></tr>
-    ${DB.users.filter(u=>u.role==="teacher").map(row).join("")}</table></div>`;
+    ${DB.users.filter(u=>u.role==="teacher").map(row).join("")}`;
   }
   else if (VIEW === "progress" || VIEW === "analytics"){
     const subjects=[...new Set(DB.tests.map(t=>t.subject))];
@@ -1024,6 +1032,18 @@ window.setPassNote = async (id)=>{ const u=userById(id); if(!u) return;
       body:JSON.stringify({profile_id:id,password_note:val})}); }
     catch(e){ toast("Save nahi hua: "+e.message+" — Supabase mein password wala chota code (file 9) chalana baaki hai.",16000); return; } }
   save(); audit("Password note saved for "+u.code); toast(u.code+" ka password save ho gaya. Sirf aap ko nazar aayega."); render(); };
+window.setWhatsApp = async (id)=>{ const u=userById(id); if(!u) return;
+  const num = prompt(u.name+" ("+u.code+") ka WhatsApp number likhein (maslan 0319-4251205):", u.whatsapp||"");
+  if(num===null) return; const val=num.trim(); if(!val){ toast("Number khali nahi ho sakta."); return; }
+  u.whatsapp=val;
+  if(LIVE){ try{ await sbFetch("/rest/v1/private_contacts?on_conflict=profile_id",{method:"POST",
+      headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify({profile_id:id,whatsapp:val})}); }
+    catch(e){ toast("Save nahi hua: "+e.message,16000); return; } }
+  save(); audit("WhatsApp number saved for "+u.code); toast(u.code+" ka WhatsApp number save ho gaya."); render(); };
+window.openWhatsApp = (id)=>{ const u=userById(id); if(!u||!u.whatsapp) return;
+  let d=u.whatsapp.replace(/[^0-9]/g,""); if(d.startsWith("0")) d="92"+d.slice(1);
+  window.open("https://wa.me/"+d,"_blank"); };
 window.editUser = (id)=>{ const u=userById(id); if(!u) return;
   const name = prompt("Name:", u.name); if(name===null) return; u.name = name.trim()||u.name;
   if(u.role==="teacher"){ const s = prompt("Subjects (comma se alag):", u.subjects.join(", ")); if(s!==null) u.subjects = s.split(",").map(x=>x.trim()).filter(Boolean); }
@@ -1808,7 +1828,7 @@ async function loadLive(){
     announcements: announcements.map(a=>({id:a.id,title:a.title,body:a.body,audience:a.audience,at:+new Date(a.at),by:a.by_code||""})),
     classes: classes.map(c=>({id:c.id, name:c.name})),
     subjects: subjects.map(s=>({id:s.id, name:s.name})),
-    users: profiles.map(p=>({id:p.id, role:p.role, name:p.display_name, code:p.code, password:"", passwordNote:((contactRows||[]).find(c=>c.profile_id===p.id)||{}).password_note||"", status:p.status,
+    users: profiles.map(p=>({id:p.id, role:p.role, name:p.display_name, code:p.code, password:"", passwordNote:((contactRows||[]).find(c=>c.profile_id===p.id)||{}).password_note||"", whatsapp:((contactRows||[]).find(c=>c.profile_id===p.id)||{}).whatsapp||"", status:p.status,
       classId:p.class_id||"", subjects: tsubs.filter(x=>x.teacher_id===p.id).map(x=>x.subject)})),
     tests: tests.map(t=>({id:t.id, title:t.title, classId:t.class_id, subject:t.subject, teacherId:t.teacher_id,
       date:+new Date(t.test_date||t.created_at), deadline:+new Date(t.deadline), total:t.total_marks, instructions:t.instructions||"",
